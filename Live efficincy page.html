@@ -1,0 +1,53 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Efficiency tracker - Live</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;color:#fff;font:14px system-ui,sans-serif;font-variant-numeric:tabular-nums;background:radial-gradient(circle at 0 0,#ff5fa2,transparent 42%),radial-gradient(circle at 100% 0,#19c6d8,transparent 42%),radial-gradient(circle at 50% 100%,#ffb14a,transparent 45%),#33207a;background-attachment:fixed}
+main{max-width:760px;margin:auto;padding:16px}
+.card{background:rgba(20,10,50,.32);border:1px solid rgba(255,255,255,.3);border-radius:22px;backdrop-filter:blur(18px);padding:14px;margin-bottom:12px;overflow-x:auto}
+h2{font-size:15px;margin:0 0 8px}table{width:100%;border-collapse:collapse;text-align:center}
+td,th{padding:6px 3px;border-bottom:1px solid rgba(255,255,255,.18);white-space:nowrap}
+input,button{font:inherit;color:#fff;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.35);border-radius:10px;padding:4px 8px}
+button{cursor:pointer}input{width:60px;text-align:center}button.act{background:#7dffd0;color:#12372b}
+progress{accent-color:#7dffd0;height:14px}tr.new{animation:glow 2s}@keyframes glow{20%{background:rgba(125,255,208,.55)}}
+#plus{position:fixed;top:32%;left:0;right:0;text-align:center;font-size:130px;font-weight:900;color:#7dffd0;text-shadow:0 0 34px #7dffd0;opacity:0;pointer-events:none}
+#plus.on{animation:up 1.8s ease-out}@keyframes up{0%{opacity:0;transform:translateY(60px) scale(.3)}20%{opacity:1;transform:scale(1.25)}60%{opacity:1;transform:scale(1)}100%{opacity:0;transform:translateY(-150px)}}
+@media(prefers-reduced-motion:reduce){@keyframes up{0%,80%{opacity:1}100%{opacity:0}}}
+</style>
+<main><div id="side"></div></main><div id="plus" aria-live="polite"></div>
+<script>
+const P=["p702","p758"],W=["OCC","FORWD","VLS","AHB","STATIC","ACTOR"],KEY="omni_page_v1";
+const DT={p702:{OCC:5,FORWD:0,VLS:0,AHB:0,STATIC:0,ACTOR:0},p758:{OCC:7,FORWD:2,VLS:6,AHB:0,STATIC:103,ACTOR:135}};
+const day=new Date().toDateString(),zero=()=>({p702:{},p758:{}});
+let S={counts:zero(),manual:zero(),tpt:DT,mins:480,ap:"p758",day},pops=[];
+try{S=Object.assign(S,JSON.parse(localStorage.getItem(KEY)))}catch(e){}
+if(S.day!==day){S.counts=zero();S.manual=zero();S.day=day}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const num=(o,p,w)=>+o[p][w]||0,tot=(p,w)=>num(S.counts,p,w)+num(S.manual,p,w),both=w=>tot("p702",w)+tot("p758",w);
+function calc(){let score=0,n=0;P.forEach(p=>W.forEach(w=>{score+=tot(p,w)*S.tpt[p][w];n+=tot(p,w)}));score=Math.round(score*100)/100;return{score,n,left:Math.max(0,Math.round((S.mins-score)*100)/100),eff:S.mins?score/S.mins*100:0}}
+const rem=(c,p,w)=>!c.left?0:S.tpt[p][w]>0?Math.ceil(c.left/S.tpt[p][w]):"-";
+function pop(){plus.textContent="+1";plus.classList.remove("on");void plus.offsetWidth;plus.classList.add("on")}
+function draw(){const c=calc(),btn=(v,l,on)=>"<button data-a='"+v+"' class='"+(on?"act":"")+"'>"+l+"</button> ";
+ side.innerHTML="<div class=card><h2>1. Shift performance</h2><b style='font-size:28px'>"+c.eff.toFixed(2)+"%</b><br><progress max=100 value="+c.eff+" style='width:100%'></progress>Total tasks: "+c.n+" &nbsp; Time used: "+c.score+"m</div>"
+ +"<div class=card><h2>2. Worked time</h2>Worked mins <input data-m type=number min=1 value="+S.mins+"> "+btn("450","450m",S.mins==450)+btn("480","480m",S.mins==480)+"&nbsp; Remaining: <b>"+c.left+"m</b></div>"
+ +"<div class=card><h2>3. Remaining tasks suggestion</h2>"+P.map(p=>btn(p,p,S.ap==p)).join("")+"<table><tr>"+W.map(w=>"<th>"+w).join("")+"<tr>"+W.map(w=>"<td><b>"+rem(c,S.ap,w)+"</b><br>@"+S.tpt[S.ap][w]+"m").join("")+"</table></div>"
+ +"<div class=card><h2>4. Workflow breakdown ("+S.ap+")</h2><table><tr><th>Work<th>Manual<th>Auto<th>Total<th>p702 TPT<th>p758 TPT"+W.map(w=>"<tr class='"+(pops.includes(w)?"new":"")+"'><th>"+w+"<td>"+btn(w+":-1","−")+num(S.manual,S.ap,w)+" "+btn(w+":1","+")+"<td>"+num(S.counts,S.ap,w)+"<td><b>"+tot(S.ap,w)+"</b>"+P.map(p=>"<td><input type=number min=0 step=any data-t='"+p+" "+w+"' value="+S.tpt[p][w]+">").join("")).join("")+"</table></div>";
+ if(pops.length)pop();save()}
+onclick=e=>{const a=e.target.dataset.a;if(!a)return;pops=[];
+ if(P.includes(a))S.ap=a;else if(a==="450"||a==="480")S.mins=+a;else{const[w,n]=a.split(":");S.manual[S.ap][w]=Math.max(0,num(S.manual,S.ap,w)+ +n);if(+n>0)pops=[w]}
+ draw()};
+onchange=e=>{const t=e.target,v=Math.max(0,+t.value||0);pops=[];if("m"in t.dataset)S.mins=v||480;else if(t.dataset.t){const[p,w]=t.dataset.t.split(" ");S.tpt[p][w]=v}draw()};
+function apply(h){pops=[];
+ try{const d=JSON.parse(decodeURIComponent(h.slice(3)));
+  pops=W.filter(w=>P.some(p=>num(d.counts,p,w)>num(S.counts,p,w)));S.counts=d.counts;S.ap=d.activePlatform||S.ap}catch(e){alert("Could not read the task data.")}
+ draw()}
+const clean=()=>history.replaceState(null,"",location.pathname);
+let ch=null,waiting=null;
+try{ch=new BroadcastChannel("omni_one");ch.onmessage=e=>{
+ if(e.data==="ack"){if(waiting)window.close()}
+ else if(!waiting&&e.data&&e.data.hash){ch.postMessage("ack");apply(e.data.hash)}}}catch(e){}
+function incoming(){const h=location.hash;if(!h.startsWith("#d="))return;clean();apply(h)}
+onhashchange=incoming;
+onstorage=e=>{if(e.key===KEY&&e.newValue&&!waiting){S=JSON.parse(e.newValue);pops=[];draw()}};
+const first=location.hash;
+if(ch&&first.startsWith("#d=")){ch.postMessage({hash:first});waiting=setTimeout(()=>{waiting=null;incoming()},600)}
+else{draw();incoming()}
+</script></html>
