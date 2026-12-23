@@ -1,53 +1,60 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Efficiency tracker - Live</title>
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Efficiency Tracker</title>
 <style>
-*{box-sizing:border-box}body{margin:0;min-height:100vh;color:#fff;font:14px system-ui,sans-serif;font-variant-numeric:tabular-nums;background:radial-gradient(circle at 0 0,#ff5fa2,transparent 42%),radial-gradient(circle at 100% 0,#19c6d8,transparent 42%),radial-gradient(circle at 50% 100%,#ffb14a,transparent 45%),#33207a;background-attachment:fixed}
-main{max-width:760px;margin:auto;padding:16px}
-.card{background:rgba(20,10,50,.32);border:1px solid rgba(255,255,255,.3);border-radius:22px;backdrop-filter:blur(18px);padding:14px;margin-bottom:12px;overflow-x:auto}
-h2{font-size:15px;margin:0 0 8px}table{width:100%;border-collapse:collapse;text-align:center}
-td,th{padding:6px 3px;border-bottom:1px solid rgba(255,255,255,.18);white-space:nowrap}
-input,button{font:inherit;color:#fff;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.35);border-radius:10px;padding:4px 8px}
-button{cursor:pointer}input{width:60px;text-align:center}button.act{background:#7dffd0;color:#12372b}
-progress{accent-color:#7dffd0;height:14px}tr.new{animation:glow 2s}@keyframes glow{20%{background:rgba(125,255,208,.55)}}
-#plus{position:fixed;top:32%;left:0;right:0;text-align:center;font-size:130px;font-weight:900;color:#7dffd0;text-shadow:0 0 34px #7dffd0;opacity:0;pointer-events:none}
-#plus.on{animation:up 1.8s ease-out}@keyframes up{0%{opacity:0;transform:translateY(60px) scale(.3)}20%{opacity:1;transform:scale(1.25)}60%{opacity:1;transform:scale(1)}100%{opacity:0;transform:translateY(-150px)}}
-@media(prefers-reduced-motion:reduce){@keyframes up{0%,80%{opacity:1}100%{opacity:0}}}
+*{box-sizing:border-box}body{margin:0;background:#f5f3ef;color:#0f172a;font:13px Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums;padding:20px 14px}
+main{max-width:1080px;margin:auto}.card{background:#fff;border:1px solid #e3e1dc;border-radius:16px;padding:18px;margin-bottom:18px;box-shadow:0 10px 28px #0f172a0a;overflow-x:auto}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.between{justify-content:space-between}.grid{display:grid;grid-template-columns:5fr 7fr;gap:18px}@media(max-width:860px){.grid{grid-template-columns:1fr}}
+h1{margin:6px 0 0;font-size:24px}h2{margin:0 0 10px;font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:#64748b}
+.badge{border-radius:99px;padding:3px 10px;font-size:11px;font-weight:800;background:#ecfdf5;color:#15803d;border:1px solid #a7f3d0}
+button,input{font:inherit;font-weight:700;border:1px solid #dedbd5;background:#f9f8f6;color:#0f172a;border-radius:99px;padding:6px 12px;cursor:pointer}
+input{width:76px;border-radius:10px;text-align:center;cursor:text}button.on{background:#0f172a;color:#fff}button:disabled{opacity:.4}
+.big{font-size:34px;font-weight:900}.bar{height:8px;border-radius:9px;background:#e7e5e4;margin:10px 0;overflow:hidden}.bar i{display:block;height:100%}
+svg{width:264px;max-width:100%}svg g{cursor:pointer}svg text{text-anchor:middle;font-weight:800;fill:#0f172a}
+.chips{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:10px}.chip{background:#f9f8f6;border:1px solid #e3e1dc;border-radius:12px;padding:10px;text-align:center}
+table{width:100%;border-collapse:separate;border-spacing:0 6px;text-align:center}td{background:#f9f8f6;padding:8px 5px;white-space:nowrap}th{font-size:10px;color:#64748b;text-transform:uppercase}tr.sel td{background:#fff7ed}
+#plus{position:fixed;top:35%;left:0;right:0;text-align:center;font-size:130px;font-weight:900;color:#15803d;opacity:0;pointer-events:none}
+body{min-height:100vh;color:#fff;background:radial-gradient(circle at 0 0,#ff5fa2,transparent 42%),radial-gradient(circle at 100% 0,#19c6d8,transparent 42%),radial-gradient(circle at 50% 100%,#ffb14a,transparent 45%),#33207a;background-attachment:fixed}
+.card{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.3);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+h2,th{color:#ddd6fe}button,input,.chip,td{color:#fff;background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.28)}
+button.on{background:#7dffd0;color:#12372b}tr.sel td{background:rgba(125,255,208,.3)}.bar{background:rgba(255,255,255,.2)}
+.big[style]{color:#7dffd0!important}svg path{fill:rgba(255,255,255,.14);stroke:rgba(255,255,255,.45)}svg path[fill="#fed7aa"]{fill:rgba(255,255,255,.3)}svg path[fill="#c2410c"]{fill:rgba(125,255,208,.55)}svg text{fill:#fff!important}
+#plus{color:#7dffd0;text-shadow:0 0 34px #7dffd0}
 </style>
-<main><div id="side"></div></main><div id="plus" aria-live="polite"></div>
+<main id="app"></main><div id="plus" aria-live="polite"></div>
 <script>
-const P=["p702","p758"],W=["OCC","FORWD","VLS","AHB","STATIC","ACTOR"],KEY="omni_page_v1";
+const KEY="omni_page_v2",P=["p702","p758"],W=["OCC","FORWD","VLS","AHB","STATIC","ACTOR"];
 const DT={p702:{OCC:5,FORWD:0,VLS:0,AHB:0,STATIC:0,ACTOR:0},p758:{OCC:7,FORWD:2,VLS:6,AHB:0,STATIC:103,ACTOR:135}};
-const day=new Date().toDateString(),zero=()=>({p702:{},p758:{}});
-let S={counts:zero(),manual:zero(),tpt:DT,mins:480,ap:"p758",day},pops=[];
-try{S=Object.assign(S,JSON.parse(localStorage.getItem(KEY)))}catch(e){}
-if(S.day!==day){S.counts=zero();S.manual=zero();S.day=day}
+const two=()=>({p702:{},p758:{}}),day=new Date().toDateString();
+let S={counts:two(),manual:two(),last:two(),tpt:DT,mins:480,ap:"p758",total:null,hc:false,ht:false,sync:"",day},sel=null;
+const load=()=>{try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)))}catch(e){}};load();
+if(S.day!==day){S.counts=two();S.manual=two();S.total=null;S.sync="";S.day=day}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
-const num=(o,p,w)=>+o[p][w]||0,tot=(p,w)=>num(S.counts,p,w)+num(S.manual,p,w),both=w=>tot("p702",w)+tot("p758",w);
-function calc(){let score=0,n=0;P.forEach(p=>W.forEach(w=>{score+=tot(p,w)*S.tpt[p][w];n+=tot(p,w)}));score=Math.round(score*100)/100;return{score,n,left:Math.max(0,Math.round((S.mins-score)*100)/100),eff:S.mins?score/S.mins*100:0}}
-const rem=(c,p,w)=>!c.left?0:S.tpt[p][w]>0?Math.ceil(c.left/S.tpt[p][w]):"-";
-function pop(){plus.textContent="+1";plus.classList.remove("on");void plus.offsetWidth;plus.classList.add("on")}
-function draw(){const c=calc(),btn=(v,l,on)=>"<button data-a='"+v+"' class='"+(on?"act":"")+"'>"+l+"</button> ";
- side.innerHTML="<div class=card><h2>1. Shift performance</h2><b style='font-size:28px'>"+c.eff.toFixed(2)+"%</b><br><progress max=100 value="+c.eff+" style='width:100%'></progress>Total tasks: "+c.n+" &nbsp; Time used: "+c.score+"m</div>"
- +"<div class=card><h2>2. Worked time</h2>Worked mins <input data-m type=number min=1 value="+S.mins+"> "+btn("450","450m",S.mins==450)+btn("480","480m",S.mins==480)+"&nbsp; Remaining: <b>"+c.left+"m</b></div>"
- +"<div class=card><h2>3. Remaining tasks suggestion</h2>"+P.map(p=>btn(p,p,S.ap==p)).join("")+"<table><tr>"+W.map(w=>"<th>"+w).join("")+"<tr>"+W.map(w=>"<td><b>"+rem(c,S.ap,w)+"</b><br>@"+S.tpt[S.ap][w]+"m").join("")+"</table></div>"
- +"<div class=card><h2>4. Workflow breakdown ("+S.ap+")</h2><table><tr><th>Work<th>Manual<th>Auto<th>Total<th>p702 TPT<th>p758 TPT"+W.map(w=>"<tr class='"+(pops.includes(w)?"new":"")+"'><th>"+w+"<td>"+btn(w+":-1","−")+num(S.manual,S.ap,w)+" "+btn(w+":1","+")+"<td>"+num(S.counts,S.ap,w)+"<td><b>"+tot(S.ap,w)+"</b>"+P.map(p=>"<td><input type=number min=0 step=any data-t='"+p+" "+w+"' value="+S.tpt[p][w]+">").join("")).join("")+"</table></div>";
- if(pops.length)pop();save()}
-onclick=e=>{const a=e.target.dataset.a;if(!a)return;pops=[];
- if(P.includes(a))S.ap=a;else if(a==="450"||a==="480")S.mins=+a;else{const[w,n]=a.split(":");S.manual[S.ap][w]=Math.max(0,num(S.manual,S.ap,w)+ +n);if(+n>0)pops=[w]}
+const num=(o,p,w)=>+(o[p]||{})[w]||0,tot=(p,w)=>num(S.counts,p,w)+num(S.manual,p,w),both=w=>tot("p702",w)+tot("p758",w);
+const at=(r,a)=>[144+r*Math.cos(a),144+r*Math.sin(a)];
+function draw(){
+ let score=0,n=0;P.forEach(p=>W.forEach(w=>{score+=tot(p,w)*S.tpt[p][w];n+=tot(p,w)}));score=Math.round(score*100)/100;
+ const left=Math.max(0,Math.round((S.mins-score)*100)/100),eff=S.mins?score/S.mins*100:0,col=eff>=100?"#15803d":eff>=80?"#b45309":"#c2410c",ap=S.ap;
+ const rem=(p,w)=>!left?0:S.tpt[p][w]>0?Math.ceil(left/S.tpt[p][w]):"-";
+ const b=(a,l,on,off)=>"<button data-a='"+a+"' class='"+(on?"on":"")+"'"+(off?" disabled":"")+">"+l+"</button>";
+ const wheel=W.map((w,i)=>{const m=-Math.PI/2+i*Math.PI/3,a=m-.5,z=m+.5,[x,y]=at(106,m),s=sel===w,f=s?"#c2410c":both(w)?"#fed7aa":"#fff",t=s?" style='fill:#fff'":"";
+  return "<g data-a='s:"+w+"'><path fill='"+f+"' stroke='#cbc7c0' d='M"+at(138,a)+"A138 138 0 0 1 "+at(138,z)+"L"+at(74,z)+"A74 74 0 0 0 "+at(74,a)+"Z'/>"+[[y-12,w,9],[y+4,both(w),16],[y+18,"Rem:"+rem(ap,w),8]].map(r=>"<text x='"+x+"' y='"+r[0]+"' font-size='"+r[2]+"'"+t+">"+r[1]+"</text>").join("")+"</g>"}).join("");
+ app.innerHTML="<div class='card row between'><div><span class=badge>● LIVE SYNC</span> <small>"+(S.sync?"Last sync "+S.sync:"Waiting for first task")+"</small><h1>Efficiency Tracker</h1></div><div class=row>"+P.map(p=>b(p,p,ap===p)).join("")+b("450","450m",S.mins===450)+b("480","480m",S.mins===480)+b("reset","Reset Auto")+"</div></div>"
+ +"<div class=grid><div class=card><div class='row between'><h2>Shift performance</h2><span class=badge>"+(eff>=100?"100% MET":eff>=80?"NEAR 100%":"IN PROGRESS")+"</span></div><div class=big style='color:"+col+"'>"+eff.toFixed(2)+"%</div><div class=bar><i style='width:"+Math.min(100,eff)+"%;background:"+col+"'></i></div><div class='row between'>Total tasks <span class=row><input type=number min=0 data-f=total value="+(S.total??n)+">"+b("auto",S.total===null?"Auto":"Manual",S.total!==null)+"</span></div><p>Time used: <b>"+score+"m</b></p><div class=row>Worked mins <input type=number min=0 data-f=mins value="+S.mins+"> Remaining: <b>"+left+"m</b></div></div>"
+ +"<div class='card row'><svg viewBox='0 0 288 288'>"+wheel+"<text x=144 y=132 font-size=12>"+(sel||"All work")+"</text><text x=144 y=160 font-size=24>"+(sel?both(sel):eff.toFixed(1)+"%")+"</text><text x=144 y=178 font-size=10>"+(sel?"completed":n+" completed")+"</text></svg><div style='flex:1;min-width:200px'><h2>Slice inspector</h2>"+(sel?"<p><b>"+sel+"</b><br>Manual "+num(S.manual,ap,sel)+" · Auto "+num(S.counts,ap,sel)+" · Total "+both(sel)+"<br>Remaining p702: "+rem("p702",sel)+" · p758: "+rem("p758",sel)+"</p>":"<p>Click a slice to see details. It does not add a count.</p>")+b("add","+1 Manual (Selected)",true,!sel)+"</div></div></div>"
+ +"<div class=card><div class='row between'><h2>Remaining tasks suggestion ("+ap+")</h2>"+b("hc",S.hc?"Show":"Hide")+"</div>"+(S.hc?"":"<div class=chips>"+W.map(w=>"<div class=chip>"+w+"<div class=big>"+rem(ap,w)+"</div>@"+S.tpt[ap][w]+"m</div>").join("")+"</div>")+"</div>"
+ +"<div class=card><div class='row between'><h2>Workflow breakdown ("+ap+")</h2>"+b("ht",S.ht?"Show":"Hide")+"</div>"+(S.ht?"":"<table><tr><th>Workflow<th>Man<th>Auto<th>Total<th>p702 TPT<th>p758 TPT"+W.map(w=>"<tr class='"+(sel===w?"sel":"")+"'><td><b>"+w+"</b><td>"+b("m:"+w+":-1","−")+" "+num(S.manual,ap,w)+" "+b("m:"+w+":1","+")+"<td>"+num(S.counts,ap,w)+"<td><b>"+tot(ap,w)+"</b>"+P.map(p=>"<td><input type=number min=0 step=any data-f='"+p+":"+w+"' value="+S.tpt[p][w]+">").join("")).join("")+"</table>")+"</div>";
+ save()}
+const pop=()=>plus.animate([{opacity:0,transform:"translateY(60px) scale(.3)"},{opacity:1,transform:"scale(1.2)",offset:.2},{opacity:1,offset:.6},{opacity:0,transform:"translateY(-150px)"}],1800);
+const add=(w,n)=>{S.manual[S.ap][w]=Math.max(0,num(S.manual,S.ap,w)+n);if(n>0){plus.textContent="+1";pop()}};
+app.onclick=e=>{const el=e.target.closest("[data-a]");if(!el)return;const[a,w,n]=el.dataset.a.split(":");
+ if(P.includes(a))S.ap=a;else if(a==="450"||a==="480")S.mins=+a;else if(a==="s")sel=sel===w?null:w;else if(a==="add")add(sel,1);else if(a==="m")add(w,+n);else if(a==="hc"||a==="ht")S[a]=!S[a];else if(a==="auto")S.total=null;else if(a==="reset"){if(!confirm("Reset auto counts?"))return;S.counts=two()}
  draw()};
-onchange=e=>{const t=e.target,v=Math.max(0,+t.value||0);pops=[];if("m"in t.dataset)S.mins=v||480;else if(t.dataset.t){const[p,w]=t.dataset.t.split(" ");S.tpt[p][w]=v}draw()};
-function apply(h){pops=[];
- try{const d=JSON.parse(decodeURIComponent(h.slice(3)));
-  pops=W.filter(w=>P.some(p=>num(d.counts,p,w)>num(S.counts,p,w)));S.counts=d.counts;S.ap=d.activePlatform||S.ap}catch(e){alert("Could not read the task data.")}
- draw()}
-const clean=()=>history.replaceState(null,"",location.pathname);
+app.onchange=e=>{const f=e.target.dataset.f;if(!f)return;const v=Math.max(0,+e.target.value||0);if(f==="mins"||f==="total")S[f]=v;else{const[p,w]=f.split(":");S.tpt[p][w]=v}draw()};
+function apply(h){let d;try{d=JSON.parse(decodeURIComponent(h.slice(3)))}catch(e){return}
+ let added=0;P.forEach(p=>W.forEach(w=>{const now=num(d.counts||{},p,w),old=num(S.last,p,w),k=now>=old?now-old:now;S.counts[p][w]=num(S.counts,p,w)+k;added+=k}));
+ S.last=d.counts||two();S.ap=d.activePlatform||S.ap;S.sync=new Date().toLocaleTimeString();draw();if(added){plus.textContent="+"+added;pop()}}
 let ch=null,waiting=null;
-try{ch=new BroadcastChannel("omni_one");ch.onmessage=e=>{
- if(e.data==="ack"){if(waiting)window.close()}
- else if(!waiting&&e.data&&e.data.hash){ch.postMessage("ack");apply(e.data.hash)}}}catch(e){}
-function incoming(){const h=location.hash;if(!h.startsWith("#d="))return;clean();apply(h)}
+const incoming=()=>{const h=location.hash;if(h.startsWith("#d=")){history.replaceState(null,"",location.pathname);apply(h)}};
+try{ch=new BroadcastChannel("omni_one");ch.onmessage=e=>{if(e.data==="ack"){if(waiting)window.close()}else if(!waiting&&e.data&&e.data.hash){ch.postMessage("ack");apply(e.data.hash)}}}catch(e){}
 onhashchange=incoming;
-onstorage=e=>{if(e.key===KEY&&e.newValue&&!waiting){S=JSON.parse(e.newValue);pops=[];draw()}};
-const first=location.hash;
-if(ch&&first.startsWith("#d=")){ch.postMessage({hash:first});waiting=setTimeout(()=>{waiting=null;incoming()},600)}
-else{draw();incoming()}
+if(ch&&location.hash.startsWith("#d=")){ch.postMessage({hash:location.hash});waiting=setTimeout(()=>{waiting=null;draw();incoming()},600)}else{draw();incoming()}
 </script></html>
