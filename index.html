@@ -26,7 +26,8 @@ const DT={p702:{OCC:5,FORWD:0,VLS:0,AHB:0,STATIC:0,ACTOR:0},p758:{OCC:7,FORWD:2,
 const two=()=>({p702:{},p758:{}}),day=new Date().toDateString();
 let S={counts:two(),manual:two(),last:two(),tpt:DT,mins:480,ap:"p758",total:null,hc:false,ht:false,sync:"",day},sel=null;
 const load=()=>{try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)))}catch(e){}};load();
-if(S.day!==day){S.counts=two();S.manual=two();S.total=null;S.sync="";S.day=day}
+const newDay=()=>{const t=new Date().toDateString();if(S.day===t)return false;S.counts=two();S.manual=two();S.total=null;S.sync="";S.day=t;return true};
+newDay();
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const num=(o,p,w)=>+(o[p]||{})[w]||0,tot=(p,w)=>num(S.counts,p,w)+num(S.manual,p,w),both=w=>tot("p702",w)+tot("p758",w);
 const at=(r,a)=>[144+r*Math.cos(a),144+r*Math.sin(a)];
@@ -50,11 +51,12 @@ app.onclick=e=>{const el=e.target.closest("[data-a]");if(!el)return;const[a,w,n]
  draw()};
 app.onchange=e=>{const f=e.target.dataset.f;if(!f)return;const v=Math.max(0,+e.target.value||0);if(f==="mins"||f==="total")S[f]=v;else{const[p,w]=f.split(":");S.tpt[p][w]=v}draw()};
 function apply(h){let d;try{d=JSON.parse(decodeURIComponent(h.slice(3)))}catch(e){return}
- let added=0;P.forEach(p=>W.forEach(w=>{const now=num(d.counts||{},p,w),old=num(S.last,p,w),k=now>=old?now-old:now;S.counts[p][w]=num(S.counts,p,w)+k;added+=k}));
+ newDay();let added=0;P.forEach(p=>W.forEach(w=>{const now=num(d.counts||{},p,w),old=num(S.last,p,w),k=now>=old?now-old:now;S.counts[p][w]=num(S.counts,p,w)+k;added+=k}));
  S.last=d.counts||two();S.ap=d.activePlatform||S.ap;S.sync=new Date().toLocaleTimeString();draw();if(added){plus.textContent="+"+added;pop()}}
 let ch=null,waiting=null;
 const incoming=()=>{const h=location.hash;if(h.startsWith("#d=")){history.replaceState(null,"",location.pathname);apply(h)}};
 try{ch=new BroadcastChannel("omni_one");ch.onmessage=e=>{if(e.data==="ack"){if(waiting)window.close()}else if(!waiting&&e.data&&e.data.hash){ch.postMessage("ack");apply(e.data.hash)}}}catch(e){}
 onhashchange=incoming;
+setInterval(()=>{if(newDay())draw()},60000);
 if(ch&&location.hash.startsWith("#d=")){ch.postMessage({hash:location.hash});waiting=setTimeout(()=>{waiting=null;draw();incoming()},600)}else{draw();incoming()}
 </script></html>
