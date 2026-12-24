@@ -51,7 +51,7 @@ app.onclick=e=>{const el=e.target.closest("[data-a]");if(!el)return;const[a,w,n]
  draw()};
 app.onchange=e=>{const f=e.target.dataset.f;if(!f)return;const v=Math.max(0,+e.target.value||0);if(f==="mins"||f==="total")S[f]=v;else{const[p,w]=f.split(":");S.tpt[p][w]=v}draw()};
 function apply(h){let d;try{d=JSON.parse(decodeURIComponent(h.slice(3)))}catch(e){return}
- newDay();let added=0;P.forEach(p=>W.forEach(w=>{const now=num(d.counts||{},p,w),old=num(S.last,p,w),k=now>=old?now-old:now;S.counts[p][w]=num(S.counts,p,w)+k;added+=k}));
+ newDay();if(d.born&&d.born!==S.born){S.last=two();S.born=d.born}let added=0;P.forEach(p=>W.forEach(w=>{const now=num(d.counts||{},p,w),old=num(S.last,p,w),k=now>=old?now-old:now;S.counts[p][w]=num(S.counts,p,w)+k;added+=k}));
  S.last=d.counts||two();S.ap=d.activePlatform||S.ap;S.sync=new Date().toLocaleTimeString();draw();if(added){plus.textContent="+"+added;pop()}}
 let ch=null,waiting=null;
 const incoming=()=>{const h=location.hash;if(h.startsWith("#d=")){history.replaceState(null,"",location.pathname);apply(h)}};
