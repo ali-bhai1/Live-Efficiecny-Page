@@ -12,13 +12,17 @@ svg{width:264px;max-width:100%}svg g{cursor:pointer}svg text{text-anchor:middle;
 .chips{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:10px}.chip{background:#f9f8f6;border:1px solid #e3e1dc;border-radius:12px;padding:10px;text-align:center}
 table{width:100%;border-collapse:separate;border-spacing:0 6px;text-align:center}td{background:#f9f8f6;padding:8px 5px;white-space:nowrap}th{font-size:10px;color:#64748b;text-transform:uppercase}tr.sel td{background:#fff7ed}
 #plus{position:fixed;top:35%;left:0;right:0;text-align:center;font-size:130px;font-weight:900;color:#15803d;opacity:0;pointer-events:none}
-body{min-height:100vh;color:#fff;background:radial-gradient(circle at 0 0,#ff5fa2,transparent 42%),radial-gradient(circle at 100% 0,#19c6d8,transparent 42%),radial-gradient(circle at 50% 100%,#ffb14a,transparent 45%),#33207a;background-attachment:fixed}
-.card{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.3);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
-h2,th{color:#ddd6fe}button,input,.chip,td{color:#fff;background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.28)}
-button.on{background:#7dffd0;color:#12372b}tr.sel td{background:rgba(125,255,208,.3)}.bar{background:rgba(255,255,255,.2)}
-.big[style]{color:#7dffd0!important}svg path{fill:rgba(255,255,255,.14);stroke:rgba(255,255,255,.45)}svg path[fill="#fed7aa"]{fill:rgba(255,255,255,.3)}svg path[fill="#c2410c"]{fill:rgba(125,255,208,.55)}svg text{fill:#fff!important}
-#plus{color:#7dffd0;text-shadow:0 0 34px #7dffd0}
+body{min-height:100vh;color:#eef2f8;background:radial-gradient(circle at 0 0,#46597a,transparent 45%),radial-gradient(circle at 100% 20%,#4a5270,transparent 45%),#2f3748;background-attachment:fixed}
+.card{background:rgba(255,255,255,.07);border-color:#56627a;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 10px 26px rgba(0,0,0,.18)}
+h2,th{color:#b9c6dc}button,input,.chip,td{color:#eef2f8;background:#414b60;border-color:#5d6980}
+button.on{background:#8ab4f8;color:#14284b}tr.sel td{background:#56688c}.bar{background:#4a556b}
+svg path{fill:#3d475b;stroke:#6b7a96}svg path[fill="#fed7aa"]{fill:#56688c}svg path[fill="#c2410c"]{fill:#4f7fd6}svg text{fill:#eef2f8}
+#plus{color:#8ab4f8;text-shadow:0 0 30px #4f7fd6}
 .split{display:grid;grid-template-columns:3fr 2fr;gap:18px;align-items:start}.split td{height:52px}@media(max-width:860px){.split{grid-template-columns:1fr}}
+body{background:#06111f;color:#e6f6ff}#lidar{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+.card{background:rgba(8,24,42,.62);border-color:rgba(56,214,255,.35);box-shadow:0 0 24px rgba(56,214,255,.08);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px)}
+h2,th{color:#7fdcff}button,input,.chip,td{background:rgba(56,214,255,.09);border-color:rgba(56,214,255,.3);color:#e6f6ff}button.on{background:#38d6ff;color:#06111f}
+tr.sel td{background:rgba(56,214,255,.28)}.bar{background:#173049}svg path{fill:#0c2236;stroke:#2b8fb4}svg path[fill="#fed7aa"]{fill:#13486a}svg path[fill="#c2410c"]{fill:#1784ad}svg text{fill:#e6f6ff}#plus{color:#5cffb0;text-shadow:0 0 30px #5cffb0}
 </style>
 <main id="app"></main><div id="plus" aria-live="polite"></div>
 <script>
@@ -60,4 +64,17 @@ try{ch=new BroadcastChannel("omni_one");ch.onmessage=e=>{if(e.data==="ack"){if(w
 onhashchange=incoming;
 setInterval(()=>{if(newDay())draw()},60000);
 if(ch&&location.hash.startsWith("#d=")){ch.postMessage({hash:location.hash});waiting=setTimeout(()=>{waiting=null;draw();incoming()},600)}else{draw();incoming()}
+{const c=document.createElement("canvas");c.id="lidar";c.setAttribute("aria-hidden","true");document.body.prepend(c);const g=c.getContext("2d");let w,h,f,hz;
+const P=(x,y,z)=>[w/2+x*f/z,hz+(2.6-y)*f/z];
+const line=(a,b,col,wd=1)=>{g.strokeStyle=col;g.lineWidth=wd;g.beginPath();g.moveTo(...P(...a));g.lineTo(...P(...b));g.stroke()};
+const cars=[[-4,14,5,"CAR","#5cffb0",1.5],[0,34,3,"TRUCK","#38d6ff",3],[4,22,7,"CAR","#ffcf5c",1.5],[-4,55,5,"CAR","#ff7ab6",1.5],[4,62,7,"CAR","#5cffb0",1.5]];
+const frame=t=>{const s=t/1000;g.clearRect(0,0,w,h);
+[-6,-2,2,6].forEach(x=>{if(Math.abs(x)>2)line([x,0,3],[x,0,120],"rgba(56,214,255,.8)",2);else for(let i=0;i<20;i++){const z=4+((i*6-s*8)%120+120)%120;line([x,0,z],[x,0,z+3],"rgba(255,255,255,.55)",2)}});
+for(let z=5;z<90;z*=1.14){g.fillStyle="rgba(56,214,255,.4)";for(let x=-14;x<=14;x+=.5){const p=P(x,Math.abs(x)>7?.3+.3*Math.sin(x*3+z):0,z);g.fillRect(p[0],p[1],1.5,1.5)}}
+cars.map(([x,z0,v,l,col,ht])=>[x,4.5+((z0-s*v-4.5)%80+80)%80,l,col,ht]).sort((a,b)=>b[1]-a[1]).forEach(([x,z,l,col,ht])=>{const q=[];for(const dz of[0,4])q.push([x-1,0,z+dz],[x+1,0,z+dz],[x+1,ht,z+dz],[x-1,ht,z+dz]);
+[0,4].forEach(o=>[0,1,2,3].forEach(i=>line(q[o+i],q[o+(i+1)%4],col,1.5)));[0,1,2,3].forEach(i=>line(q[i],q[i+4],col,1.5));
+const p=P(x-1,ht,z);g.fillStyle=col;g.font="bold 12px monospace";g.fillText(l+" "+Math.round(z)+"m",p[0],p[1]-7)})};
+const still=matchMedia("(prefers-reduced-motion:reduce)").matches;
+const size=()=>{w=c.width=innerWidth;h=c.height=innerHeight;f=w*.55;hz=h*.32;if(still)frame(0)};
+const loop=t=>{frame(t);requestAnimationFrame(loop)};size();addEventListener("resize",size);if(!still)requestAnimationFrame(loop)}
 </script></html>
