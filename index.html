@@ -18,11 +18,12 @@ h2,th{color:#ddd6fe}button,input,.chip,td{color:#fff;background:rgba(255,255,255
 button.on{background:#7dffd0;color:#12372b}tr.sel td{background:rgba(125,255,208,.3)}.bar{background:rgba(255,255,255,.2)}
 .big[style]{color:#7dffd0!important}svg path{fill:rgba(255,255,255,.14);stroke:rgba(255,255,255,.45)}svg path[fill="#fed7aa"]{fill:rgba(255,255,255,.3)}svg path[fill="#c2410c"]{fill:rgba(125,255,208,.55)}svg text{fill:#fff!important}
 #plus{color:#7dffd0;text-shadow:0 0 34px #7dffd0}
+.split{display:grid;grid-template-columns:3fr 2fr;gap:18px;align-items:start}.split td{height:52px}@media(max-width:860px){.split{grid-template-columns:1fr}}
 </style>
 <main id="app"></main><div id="plus" aria-live="polite"></div>
 <script>
 const KEY="omni_page_v2",P=["p702","p758"],W=["OCC","FORWD","VLS","AHB","STATIC","ACTOR"];
-const DT={p702:{OCC:5,FORWD:0,VLS:0,AHB:0,STATIC:0,ACTOR:0},p758:{OCC:7,FORWD:2,VLS:6,AHB:0,STATIC:103,ACTOR:135}};
+const DT={p702:{OCC:5,FORWD:0,VLS:0,AHB:0,STATIC:0,ACTOR:0},p758:{OCC:6,FORWD:2,VLS:5,AHB:0,STATIC:119,ACTOR:147}};
 const two=()=>({p702:{},p758:{}}),day=new Date().toDateString();
 let S={counts:two(),manual:two(),last:two(),tpt:DT,mins:480,ap:"p758",total:null,hc:false,ht:false,sync:"",day},sel=null;
 const load=()=>{try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)))}catch(e){}};load();
@@ -42,7 +43,7 @@ function draw(){
  +"<div class=grid><div class=card><div class='row between'><h2>Shift performance</h2><span class=badge>"+(eff>=100?"100% MET":eff>=80?"NEAR 100%":"IN PROGRESS")+"</span></div><div class=big style='color:"+col+"'>"+eff.toFixed(2)+"%</div><div class=bar><i style='width:"+Math.min(100,eff)+"%;background:"+col+"'></i></div><div class='row between'>Total tasks <span class=row><input type=number min=0 data-f=total value="+(S.total??n)+">"+b("auto",S.total===null?"Auto":"Manual",S.total!==null)+"</span></div><p>Time used: <b>"+score+"m</b></p><div class=row>Worked mins <input type=number min=0 data-f=mins value="+S.mins+"> Remaining: <b>"+left+"m</b></div></div>"
  +"<div class='card row'><svg viewBox='0 0 288 288'>"+wheel+"<text x=144 y=132 font-size=12>"+(sel||"All work")+"</text><text x=144 y=160 font-size=24>"+(sel?both(sel):eff.toFixed(1)+"%")+"</text><text x=144 y=178 font-size=10>"+(sel?"completed":n+" completed")+"</text></svg><div style='flex:1;min-width:200px'><h2>Slice inspector</h2>"+(sel?"<p><b>"+sel+"</b><br>Manual "+num(S.manual,ap,sel)+" · Auto "+num(S.counts,ap,sel)+" · Total "+both(sel)+"<br>Remaining p702: "+rem("p702",sel)+" · p758: "+rem("p758",sel)+"</p>":"<p>Click a slice to see details. It does not add a count.</p>")+b("add","+1 Manual (Selected)",true,!sel)+"</div></div></div>"
  +"<div class=card><div class='row between'><h2>Remaining tasks suggestion ("+ap+")</h2>"+b("hc",S.hc?"Show":"Hide")+"</div>"+(S.hc?"":"<div class=chips>"+W.map(w=>"<div class=chip>"+w+"<div class=big>"+rem(ap,w)+"</div>@"+S.tpt[ap][w]+"m</div>").join("")+"</div>")+"</div>"
- +"<div class=card><div class='row between'><h2>Workflow breakdown ("+ap+")</h2>"+b("ht",S.ht?"Show":"Hide")+"</div>"+(S.ht?"":"<table><tr><th>Workflow<th>Man<th>Auto<th>Total<th>p702 TPT<th>p758 TPT"+W.map(w=>"<tr class='"+(sel===w?"sel":"")+"'><td><b>"+w+"</b><td>"+b("m:"+w+":-1","−")+" "+num(S.manual,ap,w)+" "+b("m:"+w+":1","+")+"<td>"+num(S.counts,ap,w)+"<td><b>"+tot(ap,w)+"</b>"+P.map(p=>"<td><input type=number min=0 step=any data-f='"+p+":"+w+"' value="+S.tpt[p][w]+">").join("")).join("")+"</table>")+"</div>";
+ +"<div class=split><div class=card><div class='row between'><h2>Workflow breakdown ("+ap+")</h2>"+b("ht",S.ht?"Show":"Hide")+"</div>"+(S.ht?"":"<table><tr><th>Workflow<th>Man<th>Auto<th>Total"+W.map(w=>"<tr class='"+(sel===w?"sel":"")+"'><td><b>"+w+"</b><td>"+b("m:"+w+":-1","−")+" "+num(S.manual,ap,w)+" "+b("m:"+w+":1","+")+"<td>"+num(S.counts,ap,w)+"<td><b>"+tot(ap,w)+"</b>").join("")+"</table>")+"</div><div class=card><h2>TPT (minutes)</h2><table><tr><th>Workflow<th>p702<th>p758"+W.map(w=>"<tr><td><b>"+w+"</b>"+P.map(p=>"<td><input type=number min=0 step=any aria-label='"+p+" "+w+" TPT' data-f='"+p+":"+w+"' value="+S.tpt[p][w]+">").join("")).join("")+"</table></div></div>";
  save()}
 const pop=()=>plus.animate([{opacity:0,transform:"translateY(60px) scale(.3)"},{opacity:1,transform:"scale(1.2)",offset:.2},{opacity:1,offset:.6},{opacity:0,transform:"translateY(-150px)"}],1800);
 const add=(w,n)=>{S.manual[S.ap][w]=Math.max(0,num(S.manual,S.ap,w)+n);if(n>0){plus.textContent="+1";pop()}};
