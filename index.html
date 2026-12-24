@@ -23,6 +23,7 @@ body{background:#06111f;color:#e6f6ff}#lidar{position:fixed;inset:0;width:100%;h
 .card{background:rgba(8,24,42,.62);border-color:rgba(56,214,255,.35);box-shadow:0 0 24px rgba(56,214,255,.08);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px)}
 h2,th{color:#7fdcff}button,input,.chip,td{background:rgba(56,214,255,.09);border-color:rgba(56,214,255,.3);color:#e6f6ff}button.on{background:#38d6ff;color:#06111f}
 tr.sel td{background:rgba(56,214,255,.28)}.bar{background:#173049}svg path{fill:#0c2236;stroke:#2b8fb4}svg path[fill="#fed7aa"]{fill:#13486a}svg path[fill="#c2410c"]{fill:#1784ad}svg text{fill:#e6f6ff}#plus{color:#5cffb0;text-shadow:0 0 30px #5cffb0}
+#plus{top:8px;font-size:90px;z-index:99;line-height:1}
 </style>
 <main id="app"></main><div id="plus" aria-live="polite"></div>
 <script>
@@ -49,7 +50,8 @@ function draw(){
  +"<div class=card><div class='row between'><h2>Remaining tasks suggestion ("+ap+")</h2>"+b("hc",S.hc?"Show":"Hide")+"</div>"+(S.hc?"":"<div class=chips>"+W.map(w=>"<div class=chip>"+w+"<div class=big>"+rem(ap,w)+"</div>@"+S.tpt[ap][w]+"m</div>").join("")+"</div>")+"</div>"
  +"<div class=split><div class=card><div class='row between'><h2>Workflow breakdown ("+ap+")</h2>"+b("ht",S.ht?"Show":"Hide")+"</div>"+(S.ht?"":"<table><tr><th>Workflow<th>Man<th>Auto<th>Total"+W.map(w=>"<tr class='"+(sel===w?"sel":"")+"'><td><b>"+w+"</b><td>"+b("m:"+w+":-1","−")+" "+num(S.manual,ap,w)+" "+b("m:"+w+":1","+")+"<td>"+num(S.counts,ap,w)+"<td><b>"+tot(ap,w)+"</b>").join("")+"</table>")+"</div><div class=card><h2>TPT (minutes)</h2><table><tr><th>Workflow<th>p702<th>p758"+W.map(w=>"<tr><td><b>"+w+"</b>"+P.map(p=>"<td><input type=number min=0 step=any aria-label='"+p+" "+w+" TPT' data-f='"+p+":"+w+"' value="+S.tpt[p][w]+">").join("")).join("")+"</table></div></div>";
  save()}
-const pop=()=>plus.animate([{opacity:0,transform:"translateY(60px) scale(.3)"},{opacity:1,transform:"scale(1.2)",offset:.2},{opacity:1,offset:.6},{opacity:0,transform:"translateY(-150px)"}],1800);
+let titleTimer;const pop=()=>{plus.animate([{opacity:0,transform:"translateY(-60px) scale(.3)"},{opacity:1,transform:"translateY(0) scale(1.2)",offset:.2},{opacity:1,transform:"none",offset:.8},{opacity:0,transform:"translateY(-40px)"}],2500);
+ document.title="("+plus.textContent+") Efficiency Tracker";clearTimeout(titleTimer);titleTimer=setTimeout(()=>document.title="Efficiency Tracker",8000)};
 const add=(w,n)=>{S.manual[S.ap][w]=Math.max(0,num(S.manual,S.ap,w)+n);if(n>0){plus.textContent="+1";pop()}};
 app.onclick=e=>{const el=e.target.closest("[data-a]");if(!el)return;const[a,w,n]=el.dataset.a.split(":");
  if(P.includes(a))S.ap=a;else if(a==="450"||a==="480")S.mins=+a;else if(a==="s")sel=sel===w?null:w;else if(a==="add")add(sel,1);else if(a==="m")add(w,+n);else if(a==="hc"||a==="ht")S[a]=!S[a];else if(a==="auto")S.total=null;else if(a==="reset"){if(!confirm("Reset auto counts?"))return;S.counts=two()}
