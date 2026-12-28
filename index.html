@@ -61,8 +61,8 @@ function apply(h){let d;try{d=JSON.parse(decodeURIComponent(h.slice(3)))}catch(e
  newDay();if(d.born&&d.born!==S.born){S.last=two();S.born=d.born}let added=0;P.forEach(p=>W.forEach(w=>{const now=num(d.counts||{},p,w),old=num(S.last,p,w),k=now>=old?now-old:now;S.counts[p][w]=num(S.counts,p,w)+k;added+=k}));
  S.last=d.counts||two();S.ap=d.activePlatform||S.ap;S.sync=new Date().toLocaleTimeString("en-US",{hour12:true});draw();if(added){plus.textContent="+"+added;pop()}}
 /* Work pace: average time per task, time left, finish time */
-const blank=()=>({run:0,since:null,ms:0,n:0,mins:0,paused:false,day:S.day});
-if(!S.pace||S.pace.day!==S.day)S.pace=blank();
+const blank=()=>({run:0,since:null,ms:0,n:0,mins:0,paused:false,v:2,day:S.day});
+if(!S.pace||S.pace.day!==S.day||S.pace.v!==2)S.pace=blank();
 if(S.pace.paused){S.pace.paused=false;S.pace.since=Date.now()}
 const box=document.createElement("div");box.className="card row between";box.style.cssText="max-width:1080px;margin:0 auto 18px";app.before(box);
 const running=c=>c.run+(c.since&&!c.paused?Date.now()-c.since:0);
@@ -84,9 +84,11 @@ const oldApply=apply;apply=h=>{
  record(S.counts,before)};
 function record(now,before){
  const by={};let added=0,mins=0;P.forEach(p=>W.forEach(w=>{const k=num(now,p,w)-num(before,p,w);if(k>0){by[w]=(by[w]||0)+k;added+=k;mins+=k*S.tpt[p][w]}}));
- if(!added)return;const c=S.pace;
- if(c.since){const t=running(c);c.ms+=t;c.n+=added;c.mins+=mins;c.wf=c.wf||{};
-  for(const w in by){const x=c.wf[w]||(c.wf[w]={ms:0,n:0});x.ms+=t*by[w]/added;x.n+=by[w]}}
+ if(!added)return;const c=S.pace,prev=c.cur;
+ /* the time that just passed belongs to the previous task, not the new one */
+ if(c.since&&prev){const t=running(c);c.ms+=t;c.n+=prev.added;c.mins+=prev.mins;c.wf=c.wf||{};
+  for(const w in prev.by){const x=c.wf[w]||(c.wf[w]={ms:0,n:0});x.ms+=t*prev.by[w]/prev.added;x.n+=prev.by[w]}}
+ c.cur={by,added,mins};
  c.run=0;c.since=Date.now();c.paused=false;showPace();save()}
 /* manual + counts too; a − right after a + undoes its time record */
 let undo=null;const oldClick=app.onclick;app.onclick=e=>{
