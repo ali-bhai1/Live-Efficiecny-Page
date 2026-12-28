@@ -24,6 +24,19 @@ body{background:#06111f;color:#e6f6ff}#lidar{position:fixed;inset:0;width:100%;h
 h2,th{color:#7fdcff}button,input,.chip,td{background:rgba(56,214,255,.09);border-color:rgba(56,214,255,.3);color:#e6f6ff}button.on{background:#38d6ff;color:#06111f}
 tr.sel td{background:rgba(56,214,255,.28)}.bar{background:#173049}svg path{fill:#0c2236;stroke:#2b8fb4}svg path[fill="#fed7aa"]{fill:#13486a}svg path[fill="#c2410c"]{fill:#1784ad}svg text{fill:#e6f6ff}#plus{color:#5cffb0;text-shadow:0 0 30px #5cffb0}
 #plus{top:8px;font-size:90px;z-index:99;line-height:1}
+/* Clean Dark */
+body{background:#111317;color:#e8eaed}
+.card{background:#1a1d23;border-color:#2b3038;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
+h2,th{color:#9aa4b2}button,input,.chip,td{background:#232831;border-color:#353b46;color:#e8eaed}
+button.on{background:#7aa2f7;color:#0f1420}tr.sel td{background:#2e3b55}.bar{background:#2b3038}
+svg path{fill:#232831;stroke:#3a414d}svg path[fill="#fed7aa"]{fill:#2e3b55}svg path[fill="#c2410c"]{fill:#4a6fc0}svg text{fill:#e8eaed}
+#plus{color:#7ee2a8;text-shadow:none}
+/* Glass look */
+body{background:radial-gradient(circle at 10% 10%,#3b5bdb88,transparent 40%),radial-gradient(circle at 90% 30%,#7048e877,transparent 40%),radial-gradient(circle at 40% 100%,#0ca67866,transparent 45%),#0e1118;background-attachment:fixed}
+.card{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.18);backdrop-filter:blur(18px) saturate(140%);-webkit-backdrop-filter:blur(18px) saturate(140%);box-shadow:0 8px 32px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.15)}
+button,input,.chip,td{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.14)}
+button.on{background:#8ab4ff;color:#0f1420}tr.sel td{background:rgba(138,180,255,.25)}.bar{background:rgba(255,255,255,.12)}
+svg path{fill:rgba(255,255,255,.06);stroke:rgba(255,255,255,.22)}svg path[fill="#fed7aa"]{fill:rgba(138,180,255,.25)}svg path[fill="#c2410c"]{fill:rgba(138,180,255,.6)}
 </style>
 <main id="app"></main><div id="plus" aria-live="polite"></div>
 <script>
@@ -72,8 +85,9 @@ function showPace(){
  const c=S.pace;let done=0;P.forEach(p=>W.forEach(w=>done+=tot(p,w)*S.tpt[p][w]));
  const left=Math.max(0,S.mins-done),need=c.mins?left*(c.ms/60000)/c.mins:null;
  const finish=need===null?"–":new Date(Date.now()+need*60000).toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit",hour12:true});
- const item=(label,value)=>"<div><small>"+label+"</small><br><b style='font-size:20px'>"+value+"</b></div>";
- box.innerHTML=item("Time needed for target",!left?"Target met":need===null?"Waiting for 2 fetches":dur(need))
+ const item=(label,value)=>"<div><small>"+label+"</small><br><b style='font-size:32px'>"+value+"</b></div>";
+ box.innerHTML=item("Shift efficiency",(S.mins?done/S.mins*100:0).toFixed(2)+"%")
+ +item("Time needed for target",!left?"Target met":need===null?"Waiting for 2 fetches":dur(need))
  +item("Target reached by",left?finish:"–")
   +"<div class=chips style='width:100%'>"+W.map(w=>{const x=(c.wf||{})[w];return "<div class=chip>"+w+"<br><b>"+(x&&x.n?(x.ms/x.n/60000).toFixed(2)+" min":"–")+"</b></div>"}).join("")+"</div>";
 }
@@ -103,14 +117,5 @@ try{ch=new BroadcastChannel("omni_one");ch.onmessage=e=>{if(e.data==="ack"){if(w
 onhashchange=incoming;
 setInterval(()=>{if(newDay())draw()},60000);
 if(ch&&location.hash.startsWith("#d=")){ch.postMessage({hash:location.hash});waiting=setTimeout(()=>{waiting=null;draw();incoming()},600)}else{draw();incoming()}
-{const c=document.createElement("canvas");c.id="lidar";c.setAttribute("aria-hidden","true");document.body.prepend(c);const g=c.getContext("2d");let w,h;const pts=[],R=Math.random,j=()=>(R()-.5)*.15;
-for(let r=3;r<45;r*=1.09)for(let a=0;a<6.283;a+=.018)pts.push([Math.cos(a)*r+j(),j()*.3,Math.sin(a)*r+j()]);
-for(const x of[-13,13])for(let z=-40;z<40;z+=13){const H=4+R()*6;for(let i=0;i<650;i++)pts.push([x+j(),R()*H,z+R()*9])}
-for(const x of[-8,8])for(let z=-35;z<40;z+=10){for(let i=0;i<40;i++)pts.push([x+j(),i*.08,z]);for(let i=0;i<220;i++){const u=R()*6.283,v=Math.acos(2*R()-1),r=1.3*R()**.3;pts.push([x+r*Math.sin(v)*Math.cos(u),4+r*Math.cos(v),z+r*Math.sin(v)*Math.sin(u)])}}
-const frame=t=>{g.clearRect(0,0,w,h);const turn=Math.sin(t/9000)*.35,cs=Math.cos(turn),sn=Math.sin(turn),sweep=t/300%55,f=w*.55;
-for(const[x,y,z]of pts){const X=x*cs-z*sn,Z=x*sn+z*cs+16;if(Z<2)continue;const sx=w/2+X*f/Z,sy=h*.34+(6-y)*f/Z;if(sx<0||sx>w||sy<0||sy>h)continue;
-const hit=Math.abs(Math.hypot(x,z)-sweep)<1.2,size=Math.min(2.6,28/Z+.7);g.fillStyle=hit?"#fff":"hsla("+(190-y*18)+",100%,62%,"+Math.max(.2,1-Z/65)+")";g.fillRect(sx,sy,size,size)}};
-const still=matchMedia("(prefers-reduced-motion:reduce)").matches;
-const size=()=>{w=c.width=innerWidth;h=c.height=innerHeight;if(still)frame(0)};
-const loop=t=>{frame(t);requestAnimationFrame(loop)};size();addEventListener("resize",size);if(!still)requestAnimationFrame(loop)}
+
 </script></html>
