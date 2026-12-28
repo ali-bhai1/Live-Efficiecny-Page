@@ -1,122 +1,744 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Efficiency Tracker</title>
-<style>
-*{box-sizing:border-box}body{margin:0;background:#f5f3ef;color:#0f172a;font:13px Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums;padding:20px 14px}
-main{max-width:1080px;margin:auto}.card{background:#fff;border:1px solid #e3e1dc;border-radius:16px;padding:18px;margin-bottom:18px;box-shadow:0 10px 28px #0f172a0a;overflow-x:auto}
-.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.between{justify-content:space-between}.grid{display:grid;grid-template-columns:5fr 7fr;gap:18px}@media(max-width:860px){.grid{grid-template-columns:1fr}}
-h1{margin:6px 0 0;font-size:24px}h2{margin:0 0 10px;font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:#64748b}
-.badge{border-radius:99px;padding:3px 10px;font-size:11px;font-weight:800;background:#ecfdf5;color:#15803d;border:1px solid #a7f3d0}
-button,input{font:inherit;font-weight:700;border:1px solid #dedbd5;background:#f9f8f6;color:#0f172a;border-radius:99px;padding:6px 12px;cursor:pointer}
-input{width:76px;border-radius:10px;text-align:center;cursor:text}button.on{background:#0f172a;color:#fff}button:disabled{opacity:.4}
-.big{font-size:34px;font-weight:900}.bar{height:8px;border-radius:9px;background:#e7e5e4;margin:10px 0;overflow:hidden}.bar i{display:block;height:100%}
-svg{width:264px;max-width:100%}svg g{cursor:pointer}svg text{text-anchor:middle;font-weight:800;fill:#0f172a}
-.chips{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:10px}.chip{background:#f9f8f6;border:1px solid #e3e1dc;border-radius:12px;padding:10px;text-align:center}
-table{width:100%;border-collapse:separate;border-spacing:0 6px;text-align:center}td{background:#f9f8f6;padding:8px 5px;white-space:nowrap}th{font-size:10px;color:#64748b;text-transform:uppercase}tr.sel td{background:#fff7ed}
-#plus{position:fixed;top:35%;left:0;right:0;text-align:center;font-size:130px;font-weight:900;color:#15803d;opacity:0;pointer-events:none}
-body{min-height:100vh;color:#eef2f8;background:radial-gradient(circle at 0 0,#46597a,transparent 45%),radial-gradient(circle at 100% 20%,#4a5270,transparent 45%),#2f3748;background-attachment:fixed}
-.card{background:rgba(255,255,255,.07);border-color:#56627a;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 10px 26px rgba(0,0,0,.18)}
-h2,th{color:#b9c6dc}button,input,.chip,td{color:#eef2f8;background:#414b60;border-color:#5d6980}
-button.on{background:#8ab4f8;color:#14284b}tr.sel td{background:#56688c}.bar{background:#4a556b}
-svg path{fill:#3d475b;stroke:#6b7a96}svg path[fill="#fed7aa"]{fill:#56688c}svg path[fill="#c2410c"]{fill:#4f7fd6}svg text{fill:#eef2f8}
-#plus{color:#8ab4f8;text-shadow:0 0 30px #4f7fd6}
-.split{display:grid;grid-template-columns:3fr 2fr;gap:18px;align-items:start}.split td{height:52px}@media(max-width:860px){.split{grid-template-columns:1fr}}
-body{background:#06111f;color:#e6f6ff}#lidar{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
-.card{background:rgba(8,24,42,.62);border-color:rgba(56,214,255,.35);box-shadow:0 0 24px rgba(56,214,255,.08);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px)}
-h2,th{color:#7fdcff}button,input,.chip,td{background:rgba(56,214,255,.09);border-color:rgba(56,214,255,.3);color:#e6f6ff}button.on{background:#38d6ff;color:#06111f}
-tr.sel td{background:rgba(56,214,255,.28)}.bar{background:#173049}svg path{fill:#0c2236;stroke:#2b8fb4}svg path[fill="#fed7aa"]{fill:#13486a}svg path[fill="#c2410c"]{fill:#1784ad}svg text{fill:#e6f6ff}#plus{color:#5cffb0;text-shadow:0 0 30px #5cffb0}
-#plus{top:8px;font-size:90px;z-index:99;line-height:1}
-/* Clean Dark */
-body{background:#111317;color:#e8eaed}
-.card{background:#1a1d23;border-color:#2b3038;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
-h2,th{color:#9aa4b2}button,input,.chip,td{background:#232831;border-color:#353b46;color:#e8eaed}
-button.on{background:#7aa2f7;color:#0f1420}tr.sel td{background:#2e3b55}.bar{background:#2b3038}
-svg path{fill:#232831;stroke:#3a414d}svg path[fill="#fed7aa"]{fill:#2e3b55}svg path[fill="#c2410c"]{fill:#4a6fc0}svg text{fill:#e8eaed}
-#plus{color:#7ee2a8;text-shadow:none}
-/* Glass look */
-body{background:radial-gradient(circle at 10% 10%,#3b5bdb88,transparent 40%),radial-gradient(circle at 90% 30%,#7048e877,transparent 40%),radial-gradient(circle at 40% 100%,#0ca67866,transparent 45%),#0e1118;background-attachment:fixed}
-.card{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.18);backdrop-filter:blur(18px) saturate(140%);-webkit-backdrop-filter:blur(18px) saturate(140%);box-shadow:0 8px 32px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.15)}
-button,input,.chip,td{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.14)}
-button.on{background:#8ab4ff;color:#0f1420}tr.sel td{background:rgba(138,180,255,.25)}.bar{background:rgba(255,255,255,.12)}
-svg path{fill:rgba(255,255,255,.06);stroke:rgba(255,255,255,.22)}svg path[fill="#fed7aa"]{fill:rgba(138,180,255,.25)}svg path[fill="#c2410c"]{fill:rgba(138,180,255,.6)}
-/* header first */
-main{display:flex;flex-direction:column}#app{display:contents}#app>div:first-child{order:-1}
-</style>
-<main id="app"></main><div id="plus" aria-live="polite"></div>
-<script>
-const KEY="omni_page_v2",P=["p702","p758"],W=["OCC","FORWD","VLS","AHB","STATIC","ACTOR"];
-const DT={p702:{OCC:5,FORWD:0,VLS:0,AHB:0,STATIC:0,ACTOR:0},p758:{OCC:6,FORWD:2,VLS:5,AHB:0,STATIC:119,ACTOR:147}};
-const two=()=>({p702:{},p758:{}}),day=new Date().toDateString();
-let S={counts:two(),manual:two(),last:two(),tpt:DT,mins:480,ap:"p758",total:null,hc:false,ht:false,sync:"",day},sel=null;
-const load=()=>{try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)))}catch(e){}};load();
-const newDay=()=>{const t=new Date().toDateString();if(S.day===t)return false;S.counts=two();S.manual=two();S.total=null;S.sync="";S.day=t;return true};
-newDay();
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
-const num=(o,p,w)=>+(o[p]||{})[w]||0,tot=(p,w)=>num(S.counts,p,w)+num(S.manual,p,w),both=w=>tot("p702",w)+tot("p758",w);
-const at=(r,a)=>[144+r*Math.cos(a),144+r*Math.sin(a)];
-function draw(){
- let score=0,n=0;P.forEach(p=>W.forEach(w=>{score+=tot(p,w)*S.tpt[p][w];n+=tot(p,w)}));score=Math.round(score*100)/100;
- const left=Math.max(0,Math.round((S.mins-score)*100)/100),eff=S.mins?score/S.mins*100:0,col=eff>=100?"#15803d":eff>=80?"#b45309":"#c2410c",ap=S.ap;
- const rem=(p,w)=>!left?0:S.tpt[p][w]>0?Math.ceil(left/S.tpt[p][w]):"-";
- const b=(a,l,on,off)=>"<button data-a='"+a+"' class='"+(on?"on":"")+"'"+(off?" disabled":"")+">"+l+"</button>";
- const wheel=W.map((w,i)=>{const m=-Math.PI/2+i*Math.PI/3,a=m-.5,z=m+.5,[x,y]=at(106,m),s=sel===w,f=s?"#c2410c":both(w)?"#fed7aa":"#fff",t=s?" style='fill:#fff'":"";
-  return "<g data-a='s:"+w+"'><path fill='"+f+"' stroke='#cbc7c0' d='M"+at(138,a)+"A138 138 0 0 1 "+at(138,z)+"L"+at(74,z)+"A74 74 0 0 0 "+at(74,a)+"Z'/>"+[[y-12,w,9],[y+4,both(w),16],[y+18,"Rem:"+rem(ap,w),8]].map(r=>"<text x='"+x+"' y='"+r[0]+"' font-size='"+r[2]+"'"+t+">"+r[1]+"</text>").join("")+"</g>"}).join("");
- app.innerHTML="<div class='card row between'><div><span class=badge>● LIVE SYNC</span> <small>"+(S.sync?"Last sync "+S.sync:"Waiting for first task")+"</small><h1>Efficiency Tracker</h1></div><div class=row>"+P.map(p=>b(p,p,ap===p)).join("")+b("450","450m",S.mins===450)+b("480","480m",S.mins===480)+b("reset","Reset Auto")+"</div></div>"
- +"<div class=grid><div class=card><div class='row between'><h2>Shift performance</h2><span class=badge>"+(eff>=100?"100% MET":eff>=80?"NEAR 100%":"IN PROGRESS")+"</span></div><div class=big style='color:"+col+"'>"+eff.toFixed(2)+"%</div><div class=bar><i style='width:"+Math.min(100,eff)+"%;background:"+col+"'></i></div><div class='row between'>Total tasks <span class=row><input type=number min=0 data-f=total value="+(S.total??n)+">"+b("auto",S.total===null?"Auto":"Manual",S.total!==null)+"</span></div><p>Time used: <b>"+score+"m</b></p><div class=row>Worked mins <input type=number min=0 data-f=mins value="+S.mins+"> Remaining: <b>"+left+"m</b></div></div>"
- +"<div class='card row'><svg viewBox='0 0 288 288'>"+wheel+"<text x=144 y=132 font-size=12>"+(sel||"All work")+"</text><text x=144 y=160 font-size=24>"+(sel?both(sel):eff.toFixed(2)+"%")+"</text><text x=144 y=178 font-size=10>"+(sel?"completed":n+" completed")+"</text></svg><div style='flex:1;min-width:200px'><h2>Slice inspector</h2>"+(sel?"<p><b>"+sel+"</b><br>Manual "+num(S.manual,ap,sel)+" · Auto "+num(S.counts,ap,sel)+" · Total "+both(sel)+"<br>Remaining p702: "+rem("p702",sel)+" · p758: "+rem("p758",sel)+"</p>":"<p>Click a slice to see details. It does not add a count.</p>")+b("add","+1 Manual (Selected)",true,!sel)+"</div></div></div>"
- +"<div class=card><div class='row between'><h2>Completed vs remaining ("+ap+")</h2>"+b("hc",S.hc?"Show":"Hide")+"</div>"+(S.hc?"":"<div class=chips>"+W.map(w=>"<div class=chip>"+w+"<div class='row' style='justify-content:space-evenly;flex-wrap:nowrap'><div><div class=big style='color:#7ee2a8'>"+both(w)+"</div><small>Done</small></div><div style='align-self:stretch;width:1px;background:rgba(255,255,255,.35)'></div><div><div class=big>"+rem(ap,w)+"</div><small>Left</small></div></div>@"+S.tpt[ap][w]+"m</div>").join("")+"</div>")+"</div>"
- +"<div class=split><div class=card><div class='row between'><h2>Workflow breakdown ("+ap+")</h2>"+b("ht",S.ht?"Show":"Hide")+"</div>"+(S.ht?"":"<table><tr><th>Workflow<th>Man<th>Auto<th>Total"+W.map(w=>"<tr class='"+(sel===w?"sel":"")+"'><td><b>"+w+"</b><td>"+b("m:"+w+":-1","−")+" "+num(S.manual,ap,w)+" "+b("m:"+w+":1","+")+"<td>"+num(S.counts,ap,w)+"<td><b>"+tot(ap,w)+"</b>").join("")+"</table>")+"</div><div class=card><h2>TPT (minutes)</h2><table><tr><th>Workflow<th>p702<th>p758"+W.map(w=>"<tr><td><b>"+w+"</b>"+P.map(p=>"<td><input type=number min=0 step=any aria-label='"+p+" "+w+" TPT' data-f='"+p+":"+w+"' value="+S.tpt[p][w]+">").join("")).join("")+"</table></div></div>";
- save()}
-let titleTimer;const pop=()=>{plus.animate([{opacity:0,transform:"translateY(-60px) scale(.3)"},{opacity:1,transform:"translateY(0) scale(1.2)",offset:.2},{opacity:1,transform:"none",offset:.8},{opacity:0,transform:"translateY(-40px)"}],2500);
- document.title="("+plus.textContent+") Efficiency Tracker";clearTimeout(titleTimer);titleTimer=setTimeout(()=>document.title="Efficiency Tracker",8000)};
-const add=(w,n)=>{S.manual[S.ap][w]=Math.max(0,num(S.manual,S.ap,w)+n);if(n>0){plus.textContent="+1";pop()}};
-app.onclick=e=>{const el=e.target.closest("[data-a]");if(!el)return;const[a,w,n]=el.dataset.a.split(":");
- if(P.includes(a))S.ap=a;else if(a==="450"||a==="480")S.mins=+a;else if(a==="s")sel=sel===w?null:w;else if(a==="add")add(sel,1);else if(a==="m")add(w,+n);else if(a==="hc"||a==="ht")S[a]=!S[a];else if(a==="auto")S.total=null;else if(a==="reset"){if(!confirm("Reset auto counts?"))return;S.counts=two()}
- draw()};
-app.onchange=e=>{const f=e.target.dataset.f;if(!f)return;const v=Math.max(0,+e.target.value||0);if(f==="mins"||f==="total")S[f]=v;else{const[p,w]=f.split(":");S.tpt[p][w]=v}draw()};
-function apply(h){let d;try{d=JSON.parse(decodeURIComponent(h.slice(3)))}catch(e){return}
- newDay();if(d.born&&d.born!==S.born){S.last=two();S.born=d.born}let added=0;P.forEach(p=>W.forEach(w=>{const now=num(d.counts||{},p,w),old=num(S.last,p,w),k=now>=old?now-old:now;S.counts[p][w]=num(S.counts,p,w)+k;added+=k}));
- S.last=d.counts||two();S.ap=d.activePlatform||S.ap;S.sync=new Date().toLocaleTimeString("en-US",{hour12:true});draw();if(added){plus.textContent="+"+added;pop()}}
-/* Work pace: average time per task, time left, finish time */
-const blank=()=>({run:0,since:null,ms:0,n:0,mins:0,paused:false,v:2,day:S.day});
-if(!S.pace||S.pace.day!==S.day||S.pace.v!==2)S.pace=blank();
-if(S.pace.paused){S.pace.paused=false;S.pace.since=Date.now()}
-const box=document.createElement("div");box.className="card row between";box.style.cssText="max-width:1080px;margin:0 auto 18px;width:100%";app.before(box);
-const running=c=>c.run+(c.since&&!c.paused?Date.now()-c.since:0);
-const dur=m=>{m=Math.ceil(m);return m<60?m+"m":Math.floor(m/60)+"h "+m%60+"m"};
-function showPace(){
- if(S.pace.day!==S.day)S.pace=blank();
- const c=S.pace;let done=0;P.forEach(p=>W.forEach(w=>done+=tot(p,w)*S.tpt[p][w]));
- const left=Math.max(0,S.mins-done),need=c.mins?left*(c.ms/60000)/c.mins:null;
- const finish=need===null?"–":new Date(Date.now()+need*60000).toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit",hour12:true});
- const item=(label,value)=>"<div><small>"+label+"</small><br><b style='font-size:32px'>"+value+"</b></div>";
- box.innerHTML=item("Time needed for target",!left?"Target met":need===null?"Waiting for 2 fetches":dur(need))
- +item("Target reached by",left?finish:"–")
-  +"<div class=chips style='width:100%'>"+W.map(w=>{const x=(c.wf||{})[w];return "<div class=chip>"+w+"<br><b>"+(x&&x.n?(x.ms/x.n/60000).toFixed(2)+" min":"–")+"</b></div>"}).join("")+"</div>";
-}
-const oldDraw=draw;draw=()=>{oldDraw();showPace();save()};
-const oldApply=apply;apply=h=>{
- newDay();if(S.pace.day!==S.day)S.pace=blank();undo=null;
- const before=JSON.parse(JSON.stringify(S.counts));oldApply(h);
- record(S.counts,before)};
-function record(now,before){
- const by={};let added=0,mins=0;P.forEach(p=>W.forEach(w=>{const k=num(now,p,w)-num(before,p,w);if(k>0){by[w]=(by[w]||0)+k;added+=k;mins+=k*S.tpt[p][w]}}));
- if(!added)return;const c=S.pace,prev=c.cur;
- /* the time that just passed belongs to the previous task, not the new one */
- if(c.since&&prev){const t=running(c);c.ms+=t;c.n+=prev.added;c.mins+=prev.mins;c.wf=c.wf||{};
-  for(const w in prev.by){const x=c.wf[w]||(c.wf[w]={ms:0,n:0});x.ms+=t*prev.by[w]/prev.added;x.n+=prev.by[w]}}
- c.cur={by,added,mins};
- c.run=0;c.since=Date.now();c.paused=false;showPace();save()}
-/* manual + counts too; a − right after a + undoes its time record */
-let undo=null;const oldClick=app.onclick;app.onclick=e=>{
- const before=JSON.parse(JSON.stringify(S.manual)),pace=JSON.stringify(S.pace);oldClick(e);
- P.forEach(p=>W.forEach(w=>{const k=num(S.manual,p,w)-num(before,p,w);
-  if(k>0){undo={w,pace};record(S.manual,before)}
-  else if(k<0&&undo&&undo.w===w){S.pace=JSON.parse(undo.pace);undo=null;showPace();save()}}))};
-setInterval(showPace,15000);
-let ch=null,waiting=null;
-const incoming=()=>{const h=location.hash;if(h.startsWith("#d=")){history.replaceState(null,"",location.pathname);apply(h)}};
-try{ch=new BroadcastChannel("omni_one");ch.onmessage=e=>{if(e.data==="ack"){if(waiting)window.close()}else if(!waiting&&e.data&&e.data.hash){ch.postMessage("ack");apply(e.data.hash)}}}catch(e){}
-onhashchange=incoming;
-setInterval(()=>{if(newDay())draw()},60000);
-if(ch&&location.hash.startsWith("#d=")){ch.postMessage({hash:location.hash});waiting=setTimeout(()=>{waiting=null;draw();incoming()},600)}else{draw();incoming()}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Efficiency Tracker</title>
+  <style>
+    /* Base reset and tabular numeric typography */
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: #0e1118;
+      color: #eef2f8;
+      font: 13px Inter, system-ui, -apple-system, sans-serif;
+      font-variant-numeric: tabular-nums;
+      padding: 20px 14px;
+      min-height: 100vh;
+      background-image:
+        radial-gradient(circle at 10% 10%, #3b5bdb88, transparent 40%),
+        radial-gradient(circle at 90% 30%, #7048e877, transparent 40%),
+        radial-gradient(circle at 40% 100%, #0ca67866, transparent 45%);
+      background-attachment: fixed;
+    }
 
-</script></html>
+    /* Full-width edge-to-edge layout container and header ordering */
+    /* Centered layout container and header ordering */
+    main {
+      max-width: 1080px;
+      width: 100%;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    #app {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      align-items: center;
+    }
+    #app > div:first-child { order: -1; }
+    main > .card,
+    #app > .card,
+    #app > .grid,
+    #app > .split,
+    #app > .divider {
+      width: 100%;
+      max-width: 1080px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    /* Glass-morphism cards */
+    .card {
+      background: rgba(255, 255, 255, .07);
+      border: 1px solid rgba(255, 255, 255, .18);
+      border-radius: 16px;
+      padding: 18px;
+      margin: 0 auto 18px;
+      width: 100%;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, .35), inset 0 1px 0 rgba(255, 255, 255, .15);
+      backdrop-filter: blur(18px) saturate(140%);
+      -webkit-backdrop-filter: blur(18px) saturate(140%);
+      overflow-x: auto;
+    }
+
+    .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .between { justify-content: space-between; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 5fr 7fr;
+      gap: 18px;
+      width: 100%;
+    }
+    @media (max-width: 860px) { .grid { grid-template-columns: 1fr; } }
+
+    .split {
+      display: grid;
+      grid-template-columns: 3fr 2fr;
+      gap: 18px;
+      align-items: start;
+      width: 100%;
+    }
+    .split td { height: 52px; }
+    @media (max-width: 860px) { .split { grid-template-columns: 1fr; } }
+
+    h1 { margin: 6px 0 0; font-size: 24px; }
+    h2 {
+      margin: 0 0 10px;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: .1em;
+      color: #b9c6dc;
+    }
+
+    .badge {
+      border-radius: 99px;
+      padding: 3px 10px;
+      font-size: 11px;
+      font-weight: 800;
+      background: #ecfdf5;
+      color: #15803d;
+      border: 1px solid #a7f3d0;
+    }
+
+    button, input {
+      font: inherit;
+      font-weight: 700;
+      border: 1px solid rgba(255, 255, 255, .14);
+      background: rgba(255, 255, 255, .07);
+      color: #eef2f8;
+      border-radius: 99px;
+      padding: 6px 12px;
+      cursor: pointer;
+      transition: background .15s ease, transform .1s ease;
+    }
+    button:hover:not(:disabled) { background: rgba(255, 255, 255, .14); }
+    button:active:not(:disabled) { transform: scale(.97); }
+    input { width: 76px; border-radius: 10px; text-align: center; cursor: text; }
+    button.on { background: #8ab4ff; color: #0f1420; border-color: transparent; }
+    button:disabled { opacity: .4; cursor: not-allowed; }
+
+    .big { font-size: 34px; font-weight: 900; }
+    .bar {
+      height: 8px;
+      border-radius: 9px;
+      background: rgba(255, 255, 255, .12);
+      margin: 10px 0;
+      overflow: hidden;
+    }
+    .bar i { display: block; height: 100%; transition: width .25s ease; }
+
+    /* Interactive radial SVG wheel */
+    svg { width: 264px; max-width: 100%; }
+    svg g { cursor: pointer; }
+    svg text { text-anchor: middle; font-weight: 800; fill: #eef2f8; user-select: none; }
+    svg path {
+      fill: rgba(255, 255, 255, .06);
+      stroke: rgba(255, 255, 255, .22);
+      transition: fill .15s ease;
+    }
+    svg path[fill="#fed7aa"] { fill: rgba(138, 180, 255, .25); }
+    svg path[fill="#c2410c"] { fill: rgba(138, 180, 255, .6); }
+
+    .chips {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+      gap: 10px;
+    }
+    .chip {
+      background: rgba(255, 255, 255, .07);
+      border: 1px solid rgba(255, 255, 255, .14);
+      border-radius: 12px;
+      padding: 10px;
+      text-align: center;
+    }
+    .chip-split {
+      display: flex;
+      flex-direction: column;
+      margin: 8px 0 6px;
+      border: 1px solid rgba(255, 255, 255, .18);
+      border-radius: 10px;
+      overflow: hidden;
+      background: rgba(15, 20, 32, .35);
+    }
+    .chip-half {
+      padding: 8px 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+    }
+    .chip-half + .chip-half {
+      border-top: 1px solid rgba(255, 255, 255, .22);
+    }
+    .chip-half .big {
+      font-size: 26px;
+      line-height: 1.05;
+    }
+    .chip-meta {
+      font-size: 11px;
+      color: #b9c6dc;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0 6px;
+      text-align: center;
+    }
+    td {
+      background: rgba(255, 255, 255, .07);
+      border: 1px solid rgba(255, 255, 255, .14);
+      padding: 8px 5px;
+      white-space: nowrap;
+    }
+    td:first-child { border-radius: 10px 0 0 10px; }
+    td:last-child { border-radius: 0 10px 10px 0; }
+    th { font-size: 10px; color: #b9c6dc; text-transform: uppercase; }
+    tr.sel td { background: rgba(138, 180, 255, .25); }
+
+    /* Divider before bottom-docked summary card */
+    .divider {
+      height: 1px;
+      width: 100%;
+      margin: 2px 0 20px;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .22), transparent);
+    }
+
+    /* Non-blocking toast banner (replaces alert/confirm & full-page #plus) */
+    .toast {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      z-index: 100;
+      background: rgba(15, 20, 32, .92);
+      border: 1px solid rgba(138, 180, 255, .45);
+      color: #eef2f8;
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-weight: 700;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, .45);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(10px);
+      transition: opacity .2s ease, transform .2s ease;
+    }
+    .toast.show { opacity: 1; pointer-events: auto; transform: translateY(0); }
+  </style>
+</head>
+<body>
+  <main id="app"></main>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const KEY = "omni_page_v2";
+    const P = ["p702", "p758"];
+    const W = ["OCC", "FORWD", "VLS", "AHB", "STATIC", "ACTOR"];
+
+    // Default TPT (minutes per task) values
+    const DT = {
+      p702: { OCC: 5, FORWD: 0, VLS: 0, AHB: 0, STATIC: 0, ACTOR: 0 },
+      p758: { OCC: 6, FORWD: 2, VLS: 5, AHB: 0, STATIC: 1.4, ACTOR: 1.3 }
+    };
+
+    const two = () => ({ p702: {}, p758: {} });
+    const day = new Date().toDateString();
+
+    const seedCounts = () => ({
+      p702: { OCC: 4, FORWD: 3, VLS: 2, AHB: 1, STATIC: 12, ACTOR: 10 },
+      p758: { OCC: 6, FORWD: 5, VLS: 4, AHB: 2, STATIC: 58, ACTOR: 64 }
+    });
+
+    let S = {
+      counts: seedCounts(),
+      manual: two(),
+      last: two(),
+      tpt: JSON.parse(JSON.stringify(DT)),
+      mins: 480,
+      ap: "p758",
+      total: null,
+      hc: false,
+      ht: false,
+      sync: new Date().toLocaleTimeString("en-US", { hour12: true }),
+      day,
+      pace: null
+    };
+
+    let sel = null;
+    let pendingReset = false;
+    let resetTimer = null;
+    let toastTimer = null;
+
+    const app = document.getElementById("app");
+    const toastEl = document.getElementById("toast");
+
+    // Non-blocking notification helper
+    function notify(msg, actionLabel, onAction) {
+      clearTimeout(toastTimer);
+      toastEl.innerHTML = "";
+      const span = document.createElement("span");
+      span.textContent = msg;
+      toastEl.appendChild(span);
+      if (actionLabel && onAction) {
+        const btn = document.createElement("button");
+        btn.textContent = actionLabel;
+        btn.className = "on";
+        btn.style.padding = "4px 10px";
+        btn.onclick = () => {
+          onAction();
+          toastEl.classList.remove("show");
+        };
+        toastEl.appendChild(btn);
+      }
+      toastEl.classList.add("show");
+      toastTimer = setTimeout(() => {
+        toastEl.classList.remove("show");
+        pendingReset = false;
+      }, 4500);
+    }
+
+    // Persistence helpers
+    const load = () => {
+      try {
+        const raw = localStorage.getItem(KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        Object.assign(S, parsed);
+        S.tpt = Object.assign(JSON.parse(JSON.stringify(DT)), parsed.tpt || {});
+      } catch (e) {
+        console.warn("Failed to load saved state:", e);
+      }
+    };
+    load();
+
+    const newDay = () => {
+      const t = new Date().toDateString();
+      if (S.day === t) return false;
+      S.counts = two();
+      S.manual = two();
+      S.total = null;
+      S.sync = "";
+      S.day = t;
+      return true;
+    };
+    newDay();
+
+    const save = () => {
+      try {
+        localStorage.setItem(KEY, JSON.stringify(S));
+      } catch (e) {
+        console.warn("Failed to save state:", e);
+      }
+    };
+
+    const num = (o, p, w) => +(o?.[p]?.[w]) || 0;
+    const tot = (p, w) => num(S.counts, p, w) + num(S.manual, p, w);
+    const both = (w) => tot("p702", w) + tot("p758", w);
+    const at = (r, a) => [144 + r * Math.cos(a), 144 + r * Math.sin(a)];
+
+    // Title flash helper (replaces full-page #plus overlay)
+    let titleTimer;
+    const flashTitle = (label) => {
+      document.title = "(" + label + ") Efficiency Tracker";
+      clearTimeout(titleTimer);
+      titleTimer = setTimeout(() => { document.title = "Efficiency Tracker"; }, 8000);
+    };
+
+    // Main UI renderer
+    function draw() {
+      let score = 0;
+      let n = 0;
+      P.forEach(p => W.forEach(w => {
+        const c = tot(p, w);
+        score += c * (S.tpt?.[p]?.[w] ?? 0);
+        n += c;
+      }));
+      score = Math.round(score * 100) / 100;
+
+      const left = Math.max(0, Math.round((S.mins - score) * 100) / 100);
+      const eff = S.mins ? (score / S.mins) * 100 : 0;
+      const col = eff >= 100 ? "#7ee2a8" : eff >= 80 ? "#fcd34d" : "#8ab4ff";
+      const ap = S.ap;
+
+      const rem = (p, w) => {
+        if (!left) return 0;
+        const tptVal = S.tpt?.[p]?.[w] ?? 0;
+        return tptVal > 0 ? Math.ceil(left / tptVal) : "-";
+      };
+
+      const b = (a, l, on, off) =>
+        "<button data-a='" + a + "' class='" + (on ? "on" : "") + "'" + (off ? " disabled" : "") + ">" + l + "</button>";
+
+      const wheel = W.map((w, i) => {
+        const m = -Math.PI / 2 + (i * Math.PI) / 3;
+        const a = m - 0.5;
+        const z = m + 0.5;
+        const [x, y] = at(106, m);
+        const s = sel === w;
+        const f = s ? "#c2410c" : both(w) ? "#fed7aa" : "#fff";
+        const t = s ? " style='fill:#fff'" : "";
+        return (
+          "<g data-a='s:" + w + "'>" +
+            "<path fill='" + f + "' stroke='#cbc7c0' d='M" + at(138, a) + "A138 138 0 0 1 " + at(138, z) + "L" + at(74, z) + "A74 74 0 0 0 " + at(74, a) + "Z'/>" +
+            [
+              [y - 12, w, 9],
+              [y + 4, both(w), 16],
+              [y + 18, "Rem:" + rem(ap, w), 8]
+            ].map(r => "<text x='" + x + "' y='" + r[0] + "' font-size='" + r[2] + "'" + t + ">" + r[1] + "</text>").join("") +
+          "</g>"
+        );
+      }).join("");
+
+      const statusBadge = eff >= 100 ? "100% MET" : eff >= 80 ? "NEAR 100%" : "IN PROGRESS";
+      const displayedTotal = S.total !== null && S.total !== undefined ? S.total : n;
+
+      app.innerHTML =
+        // Header Card (ordered first via CSS)
+        "<div class='card row between'>" +
+          "<div>" +
+            "<span class='badge'>● LIVE SYNC</span> " +
+            "<small>" + (S.sync ? "Last sync " + S.sync : "Waiting for first task") + "</small>" +
+            "<h1>Efficiency Tracker</h1>" +
+          "</div>" +
+          "<div class='row'>" +
+            P.map(p => b(p, p, ap === p)).join("") +
+            b("450", "450m", S.mins === 450) +
+            b("480", "480m", S.mins === 480) +
+            b("reset", pendingReset ? "Confirm Reset" : "Reset Auto", pendingReset) +
+          "</div>" +
+        "</div>" +
+
+        // Performance + Radial Wheel Grid
+        "<div class='grid'>" +
+          "<div class='card'>" +
+            "<div class='row between'><h2>Shift performance</h2><span class='badge'>" + statusBadge + "</span></div>" +
+            "<div class='big' style='color:" + col + "'>" + eff.toFixed(2) + "%</div>" +
+            "<div class='bar'><i style='width:" + Math.min(100, eff) + "%;background:" + col + "'></i></div>" +
+            "<div class='row between'>Total tasks <span class='row'><input type='number' min='0' data-f='total' value='" + displayedTotal + "'>" + b("auto", S.total === null ? "Auto" : "Manual", S.total !== null) + "</span></div>" +
+            "<p>Time used: <b>" + score + "m</b></p>" +
+            "<div class='row'>Worked mins <input type='number' min='0' data-f='mins' value='" + S.mins + "'> Remaining: <b>" + left + "m</b></div>" +
+          "</div>" +
+
+          "<div class='card row'>" +
+            "<svg viewBox='0 0 288 288' aria-label='Workflow wheel'>" +
+              wheel +
+              "<text x='144' y='132' font-size='12'>" + (sel || "All work") + "</text>" +
+              "<text x='144' y='160' font-size='24'>" + (sel ? both(sel) : eff.toFixed(2) + "%") + "</text>" +
+              "<text x='144' y='178' font-size='10'>" + (sel ? "completed" : n + " completed") + "</text>" +
+            "</svg>" +
+            "<div style='flex:1;min-width:200px'>" +
+              "<h2>Slice inspector</h2>" +
+              (sel
+                ? "<p><b>" + sel + "</b><br>Manual " + num(S.manual, ap, sel) + " · Auto " + num(S.counts, ap, sel) + " · Total " + both(sel) + "<br>Remaining p702: " + rem("p702", sel) + " · p758: " + rem("p758", sel) + "</p>"
+                : "<p>Click a slice to see details. It does not add a count.</p>") +
+              b("add", "+1 Manual (Selected)", true, !sel) +
+            "</div>" +
+          "</div>" +
+        "</div>" +
+
+        // Divider + Completed vs Remaining Chips (horizontally split boxes)
+        "<div class='divider' role='separator' aria-hidden='true'></div>" +
+        "<div class='card'>" +
+          "<div class='row between'><h2>Completed vs remaining (" + ap + ")</h2>" + b("hc", S.hc ? "Show" : "Hide") + "</div>" +
+          (S.hc
+            ? ""
+            : "<div class='chips'>" + W.map(w =>
+                "<div class='chip'>" +
+                  "<b>" + w + "</b>" +
+                  "<div class='chip-split'>" +
+                    "<div class='chip-half'><div class='big' style='color:#7ee2a8'>" + both(w) + "</div><small>Done</small></div>" +
+                    "<div class='chip-half'><div class='big'>" + rem(ap, w) + "</div><small>Left</small></div>" +
+                  "</div>" +
+                  "<div class='chip-meta'>@" + (S.tpt[ap][w] ?? 0) + "m</div>" +
+                "</div>"
+              ).join("") + "</div>") +
+        "</div>" +
+
+        // Bottom Split Section: Workflow Breakdown & TPT Table
+        "<div class='split'>" +
+          "<div class='card'>" +
+            "<div class='row between'><h2>Workflow breakdown (" + ap + ")</h2>" + b("ht", S.ht ? "Show" : "Hide") + "</div>" +
+            (S.ht
+              ? ""
+              : "<table><tr><th>Workflow</th><th>Man</th><th>Auto</th><th>Total</th>" +
+                W.map(w =>
+                  "<tr class='" + (sel === w ? "sel" : "") + "'>" +
+                    "<td><b>" + w + "</b></td>" +
+                    "<td>" + b("m:" + w + ":-1", "−") + " " + num(S.manual, ap, w) + " " + b("m:" + w + ":1", "+") + "</td>" +
+                    "<td>" + num(S.counts, ap, w) + "</td>" +
+                    "<td><b>" + tot(ap, w) + "</b></td>" +
+                  "</tr>"
+                ).join("") +
+                "</table>") +
+          "</div>" +
+
+          "<div class='card'>" +
+            "<h2>TPT (minutes)</h2>" +
+            "<table><tr><th>Workflow</th><th>p702</th><th>p758</th>" +
+            W.map(w =>
+              "<tr><td><b>" + w + "</b></td>" +
+              P.map(p =>
+                "<td><input type='number' min='0' step='any' aria-label='" + p + " " + w + " TPT' data-f='" + p + ":" + w + "' value='" + (S.tpt[p][w] ?? 0) + "'></td>"
+              ).join("") +
+              "</tr>"
+            ).join("") +
+            "</table>" +
+          "</div>" +
+        "</div>";
+
+      showPace();
+      save();
+    }
+
+    const addManual = (w, delta) => {
+      if (!w) return;
+      S.manual[S.ap][w] = Math.max(0, num(S.manual, S.ap, w) + delta);
+      if (delta > 0) flashTitle("+1");
+    };
+
+    // Work pace tracking card above main cards
+    const blankPace = () => ({
+      run: 0,
+      since: Date.now() - 18 * 60000,
+      ms: 42 * 60000,
+      n: 12,
+      mins: 36,
+      paused: false,
+      v: 2,
+      day: S.day,
+      cur: { by: { ACTOR: 2 }, added: 2, mins: 2.6 },
+      wf: {
+        OCC: { ms: 10 * 60000, n: 2 },
+        FORWD: { ms: 6 * 60000, n: 3 },
+        VLS: { ms: 8 * 60000, n: 2 },
+        AHB: { ms: 2 * 60000, n: 1 },
+        STATIC: { ms: 8 * 60000, n: 6 },
+        ACTOR: { ms: 8 * 60000, n: 6 }
+      }
+    });
+
+    if (!S.pace || S.pace.day !== S.day || S.pace.v !== 2) S.pace = blankPace();
+    if (S.pace.paused) { S.pace.paused = false; S.pace.since = Date.now(); }
+
+    const paceBox = document.createElement("div");
+    paceBox.className = "card row between";
+    paceBox.style.cssText = "max-width:1080px;margin:0 auto 18px;width:100%";
+    app.before(paceBox);
+
+    const runningMs = (c) => c.run + (c.since && !c.paused ? Date.now() - c.since : 0);
+    const fmtDur = (m) => {
+      m = Math.ceil(m);
+      return m < 60 ? m + "m" : Math.floor(m / 60) + "h " + (m % 60) + "m";
+    };
+
+    function showPace() {
+      if (S.pace.day !== S.day) S.pace = blankPace();
+      const c = S.pace;
+      let doneMins = 0;
+      P.forEach(p => W.forEach(w => { doneMins += tot(p, w) * (S.tpt?.[p]?.[w] ?? 0); }));
+      const left = Math.max(0, S.mins - doneMins);
+      const need = c.mins ? left * (c.ms / 60000) / c.mins : null;
+      const finish = need === null
+        ? "–"
+        : new Date(Date.now() + need * 60000).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", hour12: true });
+
+      const item = (label, value) =>
+        "<div><small style='color:#b9c6dc'>" + label + "</small><br><b style='font-size:32px'>" + value + "</b></div>";
+
+      paceBox.innerHTML =
+        item("Time needed for target", !left ? "Target met" : need === null ? "Waiting for 2 fetches" : fmtDur(need)) +
+        item("Target reached by", left ? finish : "–") +
+        "<div class='chips' style='width:100%'>" +
+          W.map(w => {
+            const x = (c.wf || {})[w];
+            return "<div class='chip'>" + w + "<br><b>" + (x && x.n ? (x.ms / x.n / 60000).toFixed(2) + " min" : "–") + "</b></div>";
+          }).join("") +
+        "</div>";
+    }
+
+    function recordPace(now, before) {
+      const by = {};
+      let added = 0;
+      let mins = 0;
+      P.forEach(p => W.forEach(w => {
+        const k = num(now, p, w) - num(before, p, w);
+        if (k > 0) {
+          by[w] = (by[w] || 0) + k;
+          added += k;
+          mins += k * (S.tpt?.[p]?.[w] ?? 0);
+        }
+      }));
+      if (!added) return;
+      const c = S.pace;
+      const prev = c.cur;
+      if (c.since && prev && prev.added > 0) {
+        const t = runningMs(c);
+        c.ms += t;
+        c.n += prev.added;
+        c.mins += prev.mins;
+        c.wf = c.wf || {};
+        for (const w in prev.by) {
+          const x = c.wf[w] || (c.wf[w] = { ms: 0, n: 0 });
+          x.ms += (t * prev.by[w]) / prev.added;
+          x.n += prev.by[w];
+        }
+      }
+      c.cur = { by, added, mins };
+      c.run = 0;
+      c.since = Date.now();
+      c.paused = false;
+      showPace();
+      save();
+    }
+
+    let undo = null;
+
+    // Click delegation
+    app.addEventListener("click", (e) => {
+      const el = e.target.closest("[data-a]");
+      if (!el) return;
+      const [a, w, n] = el.dataset.a.split(":");
+      const beforeManual = JSON.parse(JSON.stringify(S.manual));
+      const paceSnap = JSON.stringify(S.pace);
+
+      if (P.includes(a)) {
+        S.ap = a;
+      } else if (a === "450" || a === "480") {
+        S.mins = +a;
+      } else if (a === "s") {
+        sel = sel === w ? null : w;
+      } else if (a === "add") {
+        addManual(sel, 1);
+      } else if (a === "m") {
+        addManual(w, +n);
+      } else if (a === "hc" || a === "ht") {
+        S[a] = !S[a];
+      } else if (a === "auto") {
+        S.total = null;
+      } else if (a === "reset") {
+        if (!pendingReset) {
+          pendingReset = true;
+          clearTimeout(resetTimer);
+          resetTimer = setTimeout(() => { pendingReset = false; draw(); }, 4000);
+          notify("Click Reset Auto again to clear auto counts.", "Reset now", () => {
+            S.counts = two();
+            pendingReset = false;
+            draw();
+          });
+          draw();
+          return;
+        }
+        S.counts = two();
+        pendingReset = false;
+        notify("Auto counts reset.");
+      }
+
+      draw();
+
+      P.forEach(p => W.forEach(wf => {
+        const k = num(S.manual, p, wf) - num(beforeManual, p, wf);
+        if (k > 0) {
+          undo = { w: wf, pace: paceSnap };
+          recordPace(S.manual, beforeManual);
+        } else if (k < 0 && undo && undo.w === wf) {
+          S.pace = JSON.parse(undo.pace);
+          undo = null;
+          showPace();
+          save();
+        }
+      }));
+    });
+
+    // Input changes for Total tasks, Worked mins, and TPT values
+    app.addEventListener("change", (e) => {
+      const f = e.target.dataset.f;
+      if (!f) return;
+      const v = Math.max(0, +e.target.value || 0);
+      if (f === "mins" || f === "total") {
+        S[f] = v;
+      } else {
+        const [p, w] = f.split(":");
+        if (S.tpt[p]) S.tpt[p][w] = v;
+      }
+      draw();
+    });
+
+    // Apply incoming #d= hash payload
+    function applyHashPayload(h) {
+      let d;
+      try {
+        d = JSON.parse(decodeURIComponent(h.slice(3)));
+      } catch (err) {
+        return;
+      }
+      newDay();
+      if (S.pace.day !== S.day) S.pace = blankPace();
+      undo = null;
+
+      const before = JSON.parse(JSON.stringify(S.counts));
+      if (d.born && d.born !== S.born) {
+        S.last = two();
+        S.born = d.born;
+      }
+      let added = 0;
+      P.forEach(p => W.forEach(w => {
+        const now = num(d.counts || {}, p, w);
+        const old = num(S.last, p, w);
+        const k = now >= old ? now - old : now;
+        S.counts[p][w] = num(S.counts, p, w) + k;
+        added += k;
+      }));
+      S.last = d.counts || two();
+      S.ap = d.activePlatform || S.ap;
+      S.sync = new Date().toLocaleTimeString("en-US", { hour12: true });
+      draw();
+      recordPace(S.counts, before);
+      if (added) flashTitle("+" + added);
+    }
+
+    // BroadcastChannel + URL hash live sync
+    let ch = null;
+    let waiting = null;
+    const incoming = () => {
+      const h = location.hash;
+      if (h.startsWith("#d=")) {
+        history.replaceState(null, "", location.pathname);
+        applyHashPayload(h);
+      }
+    };
+
+    try {
+      ch = new BroadcastChannel("omni_one");
+      ch.onmessage = (e) => {
+        if (e.data === "ack") {
+          if (waiting) window.close();
+        } else if (!waiting && e.data && e.data.hash) {
+          ch.postMessage("ack");
+          applyHashPayload(e.data.hash);
+        }
+      };
+    } catch (e) {
+      // BroadcastChannel unsupported in restricted environments
+    }
+
+    window.addEventListener("hashchange", incoming);
+    setInterval(() => { if (newDay()) draw(); }, 60000);
+    setInterval(showPace, 15000);
+
+    if (ch && location.hash.startsWith("#d=")) {
+      ch.postMessage({ hash: location.hash });
+      waiting = setTimeout(() => { waiting = null; draw(); incoming(); }, 600);
+    } else {
+      draw();
+      incoming();
+    }
+  </script>
+</body>
+</html>
