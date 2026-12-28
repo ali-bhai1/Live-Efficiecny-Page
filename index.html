@@ -59,35 +59,42 @@ app.onclick=e=>{const el=e.target.closest("[data-a]");if(!el)return;const[a,w,n]
 app.onchange=e=>{const f=e.target.dataset.f;if(!f)return;const v=Math.max(0,+e.target.value||0);if(f==="mins"||f==="total")S[f]=v;else{const[p,w]=f.split(":");S.tpt[p][w]=v}draw()};
 function apply(h){let d;try{d=JSON.parse(decodeURIComponent(h.slice(3)))}catch(e){return}
  newDay();if(d.born&&d.born!==S.born){S.last=two();S.born=d.born}let added=0;P.forEach(p=>W.forEach(w=>{const now=num(d.counts||{},p,w),old=num(S.last,p,w),k=now>=old?now-old:now;S.counts[p][w]=num(S.counts,p,w)+k;added+=k}));
- S.last=d.counts||two();S.ap=d.activePlatform||S.ap;S.sync=new Date().toLocaleTimeString();draw();if(added){plus.textContent="+"+added;pop()}}
-/* Work pace: average time per task, time left, finish time, Pause */
+ S.last=d.counts||two();S.ap=d.activePlatform||S.ap;S.sync=new Date().toLocaleTimeString("en-US",{hour12:true});draw();if(added){plus.textContent="+"+added;pop()}}
+/* Work pace: average time per task, time left, finish time */
 const blank=()=>({run:0,since:null,ms:0,n:0,mins:0,paused:false,day:S.day});
 if(!S.pace||S.pace.day!==S.day)S.pace=blank();
-const box=document.createElement("div");box.className="card row between";app.before(box);
+if(S.pace.paused){S.pace.paused=false;S.pace.since=Date.now()}
+const box=document.createElement("div");box.className="card row between";box.style.cssText="max-width:1080px;margin:0 auto 18px";app.before(box);
 const running=c=>c.run+(c.since&&!c.paused?Date.now()-c.since:0);
 const dur=m=>{m=Math.ceil(m);return m<60?m+"m":Math.floor(m/60)+"h "+m%60+"m"};
 function showPace(){
  if(S.pace.day!==S.day)S.pace=blank();
  const c=S.pace;let done=0;P.forEach(p=>W.forEach(w=>done+=tot(p,w)*S.tpt[p][w]));
  const left=Math.max(0,S.mins-done),need=c.mins?left*(c.ms/60000)/c.mins:null;
- const finish=c.paused?"Paused":need===null?"–":new Date(Date.now()+need*60000).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});
+ const finish=need===null?"–":new Date(Date.now()+need*60000).toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit",hour12:true});
  const item=(label,value)=>"<div><small>"+label+"</small><br><b style='font-size:20px'>"+value+"</b></div>";
  box.innerHTML=item("Average time per task",c.n?(c.ms/c.n/60000).toFixed(2)+" min":"–")
  +item("Time needed for target",!left?"Target met":need===null?"Waiting for 2 fetches":dur(need))
- +item("Finish at",left?finish:"–")
- +"<button"+(c.since?"":" disabled")+(c.paused?" class=on":"")+">"+(c.paused?"Resume":"Pause")+"</button>";
+ +item("Target reached by",left?finish:"–")
+  +"<div class=chips style='width:100%'>"+W.map(w=>{const x=(c.wf||{})[w];return "<div class=chip>"+w+"<br><b>"+(x&&x.n?(x.ms/x.n/60000).toFixed(2)+" min":"–")+"</b></div>"}).join("")+"</div>";
 }
-box.onclick=e=>{if(!e.target.closest("button"))return;const c=S.pace;
- if(c.paused)c.since=Date.now();else c.run=running(c);
- c.paused=!c.paused;showPace();save()};
 const oldDraw=draw;draw=()=>{oldDraw();showPace();save()};
 const oldApply=apply;apply=h=>{
- newDay();if(S.pace.day!==S.day)S.pace=blank();
+ newDay();if(S.pace.day!==S.day)S.pace=blank();undo=null;
  const before=JSON.parse(JSON.stringify(S.counts));oldApply(h);
- let added=0,mins=0;P.forEach(p=>W.forEach(w=>{const k=num(S.counts,p,w)-num(before,p,w);if(k>0){added+=k;mins+=k*S.tpt[p][w]}}));
+ record(S.counts,before)};
+function record(now,before){
+ const by={};let added=0,mins=0;P.forEach(p=>W.forEach(w=>{const k=num(now,p,w)-num(before,p,w);if(k>0){by[w]=(by[w]||0)+k;added+=k;mins+=k*S.tpt[p][w]}}));
  if(!added)return;const c=S.pace;
- if(c.since){c.ms+=running(c);c.n+=added;c.mins+=mins}
- c.run=0;c.since=Date.now();c.paused=false;showPace();save()};
+ if(c.since){const t=running(c);c.ms+=t;c.n+=added;c.mins+=mins;c.wf=c.wf||{};
+  for(const w in by){const x=c.wf[w]||(c.wf[w]={ms:0,n:0});x.ms+=t*by[w]/added;x.n+=by[w]}}
+ c.run=0;c.since=Date.now();c.paused=false;showPace();save()}
+/* manual + counts too; a − right after a + undoes its time record */
+let undo=null;const oldClick=app.onclick;app.onclick=e=>{
+ const before=JSON.parse(JSON.stringify(S.manual)),pace=JSON.stringify(S.pace);oldClick(e);
+ P.forEach(p=>W.forEach(w=>{const k=num(S.manual,p,w)-num(before,p,w);
+  if(k>0){undo={w,pace};record(S.manual,before)}
+  else if(k<0&&undo&&undo.w===w){S.pace=JSON.parse(undo.pace);undo=null;showPace();save()}}))};
 setInterval(showPace,15000);
 let ch=null,waiting=null;
 const incoming=()=>{const h=location.hash;if(h.startsWith("#d=")){history.replaceState(null,"",location.pathname);apply(h)}};
