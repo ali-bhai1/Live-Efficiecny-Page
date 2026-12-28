@@ -86,8 +86,7 @@ function showPace(){
  const left=Math.max(0,S.mins-done),need=c.mins?left*(c.ms/60000)/c.mins:null;
  const finish=need===null?"–":new Date(Date.now()+need*60000).toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit",hour12:true});
  const item=(label,value)=>"<div><small>"+label+"</small><br><b style='font-size:32px'>"+value+"</b></div>";
- box.innerHTML=item("Shift efficiency",(S.mins?done/S.mins*100:0).toFixed(2)+"%")
- +item("Time needed for target",!left?"Target met":need===null?"Waiting for 2 fetches":dur(need))
+ box.innerHTML=item("Time needed for target",!left?"Target met":need===null?"Waiting for 2 fetches":dur(need))
  +item("Target reached by",left?finish:"–")
   +"<div class=chips style='width:100%'>"+W.map(w=>{const x=(c.wf||{})[w];return "<div class=chip>"+w+"<br><b>"+(x&&x.n?(x.ms/x.n/60000).toFixed(2)+" min":"–")+"</b></div>"}).join("")+"</div>";
 }
