@@ -56,6 +56,14 @@ tr.sel td{background:rgba(138,180,255,.25)}
 <main id="app"></main>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 <script>
+/* ===== HOW THIS PAGE WORKS =====
+1. Task comes in: the bookmarklet sends counts in the page link (#d=...).
+   Only the NEW tasks are added (new count minus last count).
+2. Time used   = tasks x TPT, for every platform and workflow.
+3. Efficiency  = time used / worked mins x 100.
+4. Remaining   = (worked mins - time used) / TPT, rounded up.
+5. New day     = counts reset. TPT and settings stay.
+*/
 const KEY = "omni_page_v2";
 const P = ["p702", "p758"];
 const W = ["OCC", "FORWD", "VLS", "AHB", "STATIC", "ACTOR"];
@@ -70,13 +78,14 @@ let S = {
   counts: two(), manual: two(), last: two(),
   tpt: JSON.parse(JSON.stringify(DT)),
   mins: 480, ap: "p758", total: null, hc: false, ht: false,
-  sync: "", day: new Date().toDateString(), pace: null
+  sync: "", day: new Date().toDateString()
 };
-let sel = null, pendingReset = false, resetTimer = null, toastTimer = null, undo = null;
+let sel = null, pendingReset = false, resetTimer = null, toastTimer = null;
 
 const app = document.getElementById("app");
 const toastEl = document.getElementById("toast");
 
+// Small message at the bottom right
 function notify(msg, actionLabel, onAction) {
   clearTimeout(toastTimer);
   toastEl.innerHTML = "";
@@ -95,6 +104,7 @@ function notify(msg, actionLabel, onAction) {
   toastTimer = setTimeout(() => { toastEl.classList.remove("show"); pendingReset = false; }, 4500);
 }
 
+// Load saved data from this browser
 try {
   const raw = localStorage.getItem(KEY);
   if (raw) {
@@ -104,6 +114,7 @@ try {
   }
 } catch (e) { console.warn("Failed to load saved state:", e); }
 
+// New day: clear counts, keep TPT and settings
 const newDay = () => {
   const t = new Date().toDateString();
   if (S.day === t) return false;
@@ -121,6 +132,7 @@ const save = () => {
   catch (e) { console.warn("Failed to save state:", e); }
 };
 
+// Count helpers: total = auto + manual
 const num = (o, p, w) => +(o?.[p]?.[w]) || 0;
 const tot = (p, w) => num(S.counts, p, w) + num(S.manual, p, w);
 const both = w => tot("p702", w) + tot("p758", w);
@@ -133,6 +145,7 @@ const flashTitle = label => {
   titleTimer = setTimeout(() => { document.title = "Efficiency Tracker"; }, 8000);
 };
 
+// Calculate everything and show it on screen
 function draw() {
   let score = 0, n = 0;
   P.forEach(p => W.forEach(w => {
@@ -217,94 +230,21 @@ function draw() {
       ).join("") + "</tr>").join("") +
     "</table></div></div>";
 
-  showPace();
   save();
 }
 
+// Add or remove a manual task
 const addManual = (w, delta) => {
   if (!w) return;
   S.manual[S.ap][w] = Math.max(0, num(S.manual, S.ap, w) + delta);
   if (delta > 0) flashTitle("+1");
 };
 
-// Work pace: starts empty, uses real tasks only
-const blankPace = () => ({
-  run: 0, since: null, ms: 0, n: 0, mins: 0,
-  paused: false, v: 3, day: S.day, cur: null, wf: {}
-});
-if (!S.pace || S.pace.day !== S.day || S.pace.v !== 3) S.pace = blankPace();
-if (S.pace.paused) { S.pace.paused = false; S.pace.since = Date.now(); }
-
-const paceBox = document.createElement("div");
-paceBox.className = "card row between";
-paceBox.style.cssText = "max-width:1080px;margin:0 auto 18px;width:100%";
-app.before(paceBox);
-
-const runningMs = c => c.run + (c.since && !c.paused ? Date.now() - c.since : 0);
-const fmtDur = m => {
-  m = Math.ceil(m);
-  return m < 60 ? m + "m" : Math.floor(m / 60) + "h " + (m % 60) + "m";
-};
-
-function showPace() {
-  if (S.pace.day !== S.day) S.pace = blankPace();
-  const c = S.pace;
-  let done = 0;
-  P.forEach(p => W.forEach(w => { done += tot(p, w) * (S.tpt?.[p]?.[w] ?? 0); }));
-  const left = Math.max(0, S.mins - done);
-  const need = c.mins ? left * (c.ms / 60000) / c.mins : null;
-  const finish = need === null ? "–"
-    : new Date(Date.now() + need * 60000).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", hour12: true });
-  const item = (label, value) => "<div><small style='color:#b9c6dc'>" + label + "</small><br><b style='font-size:32px'>" + value + "</b></div>";
-
-  paceBox.innerHTML =
-    item("Time needed for target", !left ? "Target met" : need === null ? "Waiting for 2 fetches" : fmtDur(need)) +
-    item("Target reached by", left ? finish : "–") +
-    "<div class='chips' style='width:100%'>" + W.map(w => {
-      const x = (c.wf || {})[w];
-      return "<div class='chip'>" + w + "<br><b>" + (x && x.n ? (x.ms / x.n / 60000).toFixed(2) + " min" : "–") + "</b></div>";
-    }).join("") + "</div>";
-}
-
-function recordPace(now, before) {
-  const by = {};
-  let added = 0, mins = 0;
-  P.forEach(p => W.forEach(w => {
-    const k = num(now, p, w) - num(before, p, w);
-    if (k > 0) {
-      by[w] = (by[w] || 0) + k;
-      added += k;
-      mins += k * (S.tpt?.[p]?.[w] ?? 0);
-    }
-  }));
-  if (!added) return;
-  const c = S.pace, prev = c.cur;
-  if (c.since && prev && prev.added > 0) {
-    const t = runningMs(c);
-    c.ms += t;
-    c.n += prev.added;
-    c.mins += prev.mins;
-    c.wf = c.wf || {};
-    for (const w in prev.by) {
-      const x = c.wf[w] || (c.wf[w] = { ms: 0, n: 0 });
-      x.ms += t * prev.by[w] / prev.added;
-      x.n += prev.by[w];
-    }
-  }
-  c.cur = { by, added, mins };
-  c.run = 0;
-  c.since = Date.now();
-  c.paused = false;
-  showPace();
-  save();
-}
-
+// Button and wheel clicks
 app.addEventListener("click", e => {
   const el = e.target.closest("[data-a]");
   if (!el) return;
   const [a, w, n] = el.dataset.a.split(":");
-  const beforeManual = JSON.parse(JSON.stringify(S.manual));
-  const paceSnap = JSON.stringify(S.pace);
 
   if (P.includes(a)) S.ap = a;
   else if (a === "450" || a === "480") S.mins = +a;
@@ -331,21 +271,9 @@ app.addEventListener("click", e => {
     notify("Auto counts reset.");
   }
   draw();
-
-  P.forEach(p => W.forEach(wf => {
-    const k = num(S.manual, p, wf) - num(beforeManual, p, wf);
-    if (k > 0) {
-      undo = { w: wf, pace: paceSnap };
-      recordPace(S.manual, beforeManual);
-    } else if (k < 0 && undo && undo.w === wf) {
-      S.pace = JSON.parse(undo.pace);
-      undo = null;
-      showPace();
-      save();
-    }
-  }));
 });
 
+// Editing total, worked mins or TPT
 app.addEventListener("change", e => {
   const f = e.target.dataset.f;
   if (!f) return;
@@ -358,15 +286,12 @@ app.addEventListener("change", e => {
   draw();
 });
 
+// Read new tasks sent by the bookmarklet
 function applyHashPayload(h) {
   let d;
   try { d = JSON.parse(decodeURIComponent(h.slice(3))); }
   catch (err) { return; }
   newDay();
-  if (S.pace.day !== S.day) S.pace = blankPace();
-  undo = null;
-
-  const before = JSON.parse(JSON.stringify(S.counts));
   if (d.born && d.born !== S.born) {
     S.last = two();
     S.born = d.born;
@@ -383,10 +308,10 @@ function applyHashPayload(h) {
   S.ap = d.activePlatform || S.ap;
   S.sync = new Date().toLocaleTimeString("en-US", { hour12: true });
   draw();
-  recordPace(S.counts, before);
   if (added) flashTitle("+" + added);
 }
 
+// Send new data to the tab that is already open
 let ch = null, waiting = null;
 const incoming = () => {
   const h = location.hash;
@@ -410,7 +335,6 @@ try {
 
 window.addEventListener("hashchange", incoming);
 setInterval(() => { if (newDay()) draw(); }, 60000);
-setInterval(showPace, 15000);
 
 if (ch && location.hash.startsWith("#d=")) {
   ch.postMessage({ hash: location.hash });
