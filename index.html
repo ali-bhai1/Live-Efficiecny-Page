@@ -50,6 +50,8 @@ tr.sel td{background:rgba(138,180,255,.25)}
 .divider{height:1px;width:100%;margin:2px 0 20px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.22),transparent)}
 .toast{position:fixed;right:18px;bottom:18px;z-index:100;background:rgba(15,20,32,.92);border:1px solid rgba(138,180,255,.45);border-radius:12px;padding:10px 14px;font-weight:700;box-shadow:0 12px 30px rgba(0,0,0,.45);display:flex;align-items:center;gap:10px;opacity:0;pointer-events:none;transform:translateY(10px);transition:opacity .2s ease,transform .2s ease}
 .toast.show{opacity:1;pointer-events:auto;transform:translateY(0)}
+.plus{position:fixed;left:50%;top:45%;z-index:200;font-size:96px;font-weight:900;color:#7ee2a8;text-shadow:0 4px 24px rgba(0,0,0,.6);pointer-events:none;animation:plus 1.4s ease-out forwards}
+@keyframes plus{0%{opacity:0;transform:translate(-50%,-20%) scale(.6)}20%{opacity:1;transform:translate(-50%,-50%) scale(1.15)}100%{opacity:0;transform:translate(-50%,-140%) scale(1)}}
 </style>
 </head>
 <body>
@@ -140,6 +142,12 @@ const at = (r, a) => [144 + r * Math.cos(a), 144 + r * Math.sin(a)];
 
 let titleTimer;
 const flashTitle = label => {
+  // Big +1 animation on screen
+  const el = document.createElement("div");
+  el.className = "plus";
+  el.textContent = label;
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 1500);
   document.title = "(" + label + ") Efficiency Tracker";
   clearTimeout(titleTimer);
   titleTimer = setTimeout(() => { document.title = "Efficiency Tracker"; }, 8000);
